@@ -19,7 +19,7 @@ class AnimeRepository extends ServiceEntityRepository
     public function findByFilters(int $genre, int $studio, int $year): array
     {
         $qb = $this->createQueryBuilder('a')
-            ->where('a.deleted_at IS NULL')
+            ->where('a.deletedAt IS NULL')
             ->orderBy('a.title', 'ASC');
 
         if ($genre) {
@@ -29,7 +29,7 @@ class AnimeRepository extends ServiceEntityRepository
             $qb->andWhere('a.studio = :studio')->setParameter('studio', $studio);
         }
         if ($year) {
-            $qb->andWhere('a.release_year = :year')->setParameter('year', $year);
+            $qb->andWhere('a.releaseYear = :year')->setParameter('year', $year);
         }
 
         return $qb->getQuery()->getResult();
@@ -38,10 +38,10 @@ class AnimeRepository extends ServiceEntityRepository
     public function findYears(): array
     {
         return $this->createQueryBuilder('a')
-            ->select('DISTINCT a.release_year')
-            ->where('a.deleted_at IS NULL')
-            ->andWhere('a.release_year IS NOT NULL')
-            ->orderBy('a.release_year', 'DESC')
+            ->select('DISTINCT a.releaseYear')
+            ->where('a.deletedAt IS NULL')
+            ->andWhere('a.releaseYear IS NOT NULL')
+            ->orderBy('a.releaseYear', 'DESC')
             ->getQuery()
             ->getSingleColumnResult();
     }

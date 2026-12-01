@@ -32,7 +32,8 @@
                 </nav>
                 <div class="nav-right">
                     {% if app.user %}
-                        <a class="btn" href="{{ path('app_anime_new') }}">+ Add an anime</a>                        <span class="muted">{{ app.user.pseudo }}</span>
+                        <a class="btn" href="{{ path('app_anime_new') }}">+ Add an anime</a>
+                        <span class="muted">{{ app.user.pseudo }}</span>
                         <a href="{{ path('app_logout') }}">Log out</a>
                     {% else %}
                         <a href="{{ path('app_login') }}">Log in</a>

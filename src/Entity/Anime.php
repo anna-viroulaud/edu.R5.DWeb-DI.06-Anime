@@ -27,7 +27,7 @@ class Anime
     private ?int $id = null;
 
     #[ORM\Column(nullable: true, unique: true)]
-    private ?int $mal_id = null;
+    private ?int $malId = null;
 
     #[ORM\Column(length: 255)]
     #[Groups(['anime:read'])]
@@ -39,27 +39,27 @@ class Anime
 
     #[ORM\Column(nullable: true)]
     #[Groups(['anime:read'])]
-    private ?int $release_year = null;
+    private ?int $releaseYear = null;
 
     #[ORM\Column(nullable: true)]
     #[Groups(['anime:read'])]
-    private ?int $episodes_count = null;
+    private ?int $episodesCount = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Groups(['anime:read'])]
-    private ?string $poster_image = null;
+    private ?string $posterImage = null;
 
     #[ORM\Column]
-    private ?bool $is_featured = null;
+    private ?bool $isFeatured = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $created_at = null;
+    private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $updated_at = null;
+    private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $deleted_at = null;
+    private ?\DateTimeImmutable $deletedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'animes')]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
@@ -94,8 +94,8 @@ class Anime
         $this->genres = new ArrayCollection();
         $this->reviews = new ArrayCollection();
         $this->trackers = new ArrayCollection();
-        $this->created_at = new \DateTimeImmutable();
-        $this->updated_at = new \DateTimeImmutable();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
     }
 
     public function __toString(): string
@@ -110,12 +110,12 @@ class Anime
 
     public function getMalId(): ?int
     {
-        return $this->mal_id;
+        return $this->malId;
     }
 
-    public function setMalId(?int $mal_id): static
+    public function setMalId(?int $malId): static
     {
-        $this->mal_id = $mal_id;
+        $this->malId = $malId;
 
         return $this;
     }
@@ -146,84 +146,84 @@ class Anime
 
     public function getReleaseYear(): ?int
     {
-        return $this->release_year;
+        return $this->releaseYear;
     }
 
-    public function setReleaseYear(?int $release_year): static
+    public function setReleaseYear(?int $releaseYear): static
     {
-        $this->release_year = $release_year;
+        $this->releaseYear = $releaseYear;
 
         return $this;
     }
 
     public function getEpisodesCount(): ?int
     {
-        return $this->episodes_count;
+        return $this->episodesCount;
     }
 
-    public function setEpisodesCount(?int $episodes_count): static
+    public function setEpisodesCount(?int $episodesCount): static
     {
-        $this->episodes_count = $episodes_count;
+        $this->episodesCount = $episodesCount;
 
         return $this;
     }
 
     public function getPosterImage(): ?string
     {
-        return $this->poster_image;
+        return $this->posterImage;
     }
 
-    public function setPosterImage(?string $poster_image): static
+    public function setPosterImage(?string $posterImage): static
     {
-        $this->poster_image = $poster_image;
+        $this->posterImage = $posterImage;
 
         return $this;
     }
 
     public function isFeatured(): ?bool
     {
-        return $this->is_featured;
+        return $this->isFeatured;
     }
 
-    public function setIsFeatured(bool $is_featured): static
+    public function setIsFeatured(bool $isFeatured): static
     {
-        $this->is_featured = $is_featured;
+        $this->isFeatured = $isFeatured;
 
         return $this;
     }
 
     public function getCreatedAt(): ?\DateTimeImmutable
     {
-        return $this->created_at;
+        return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $created_at): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
-        $this->created_at = $created_at;
+        $this->createdAt = $createdAt;
 
         return $this;
     }
 
     public function getUpdatedAt(): ?\DateTimeImmutable
     {
-        return $this->updated_at;
+        return $this->updatedAt;
     }
 
-    public function setUpdatedAt(\DateTimeImmutable $updated_at): static
+    public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
     {
-        $this->updated_at = $updated_at;
+        $this->updatedAt = $updatedAt;
 
         return $this;
     }
 
     public function getDeletedAt(): ?\DateTimeImmutable
     {
-        return $this->deleted_at;
+        return $this->deletedAt;
     }
 
-    public function setDeletedAt(?\DateTimeImmutable $deleted_at): static
+    public function setDeletedAt(?\DateTimeImmutable $deletedAt): static
     {
-        $this->deleted_at = $deleted_at;
+        $this->deletedAt = $deletedAt;
 
         return $this;
     }

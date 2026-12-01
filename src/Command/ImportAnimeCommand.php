@@ -88,7 +88,7 @@ class ImportAnimeCommand extends Command
                 ],
             ]);
 
-            if ($response->getStatusCode() === 429) { 
+            if ($response->getStatusCode() === 429) {
                 $io->warning('Limite atteinte, pause de 60 s…');
                 sleep(60);
                 --$page;
@@ -102,7 +102,7 @@ class ImportAnimeCommand extends Command
                 $title = $item['title']['english'] ?? $item['title']['romaji'];
 
                 // On retrouve l'anime par son id MyAnimeList, sinon par son titre
-                $anime = ($item['idMal'] ? $this->animes->findOneBy(['mal_id' => $item['idMal']]) : null)
+                $anime = ($item['idMal'] ? $this->animes->findOneBy(['malId' => $item['idMal']]) : null)
                     ?? $this->animes->findOneBy(['title' => $title]);
                 $anime ? ++$updated : ++$created;
                 $anime ??= new Anime();

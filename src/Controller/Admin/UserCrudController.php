@@ -43,10 +43,10 @@ class UserCrudController extends AbstractCrudController
                 ->onlyOnForms(),
 
             ArrayField::new('roles'),
-            BooleanField::new('is_verified'),
+            BooleanField::new('isVerified'),
             BooleanField::new('blocked', 'Blocked'),
-            DateTimeField::new('created_at')->hideOnForm(),
-            DateTimeField::new('cgu_validated_at')->hideOnForm(),
+            DateTimeField::new('createdAt')->hideOnForm(),
+            DateTimeField::new('cguValidatedAt')->hideOnForm(),
         ];
     }
 

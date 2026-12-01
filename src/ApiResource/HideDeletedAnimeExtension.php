@@ -9,7 +9,7 @@ use ApiPlatform\Metadata\Operation;
 use App\Entity\Anime;
 use Doctrine\ORM\QueryBuilder;
 
-// L'API ne montre pas les fiches supprimées (deleted_at rempli), comme le site
+// L'API ne montre pas les fiches supprimées (deletedAt rempli), comme le site
 final class HideDeletedAnimeExtension implements QueryCollectionExtensionInterface, QueryItemExtensionInterface
 {
     // Pour /api/animes
@@ -31,6 +31,6 @@ final class HideDeletedAnimeExtension implements QueryCollectionExtensionInterfa
         }
 
         $alias = $queryBuilder->getRootAliases()[0];
-        $queryBuilder->andWhere("$alias.deleted_at IS NULL");
+        $queryBuilder->andWhere("$alias.deletedAt IS NULL");
     }
 }

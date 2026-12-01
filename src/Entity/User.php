@@ -49,19 +49,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $created_at = null;
+    private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $cgu_validated_at = null;
+    private ?\DateTimeImmutable $cguValidatedAt = null;
 
     #[ORM\Column]
-    private ?bool $is_verified = null;
+    private ?bool $isVerified = null;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $inactivated = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $deleted_at = null;
+    private ?\DateTimeImmutable $deletedAt = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\Regex(pattern: '/^\p{L}+$/u', message: 'Your username can only contain letters.')]
@@ -81,8 +81,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct()
     {
-        $this->created_at = new \DateTimeImmutable();
-        $this->is_verified = false;
+        $this->createdAt = new \DateTimeImmutable();
+        $this->isVerified = false;
         $this->reviews = new ArrayCollection();
         $this->trackers = new ArrayCollection();
     }
@@ -162,42 +162,42 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $data = (array) $this;
         $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
-        
+
         return $data;
     }
 
     public function getCreatedAt(): ?\DateTimeImmutable
     {
-        return $this->created_at;
+        return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $created_at): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
-        $this->created_at = $created_at;
+        $this->createdAt = $createdAt;
 
         return $this;
     }
 
     public function getCguValidatedAt(): ?\DateTimeImmutable
     {
-        return $this->cgu_validated_at;
+        return $this->cguValidatedAt;
     }
 
-    public function setCguValidatedAt(\DateTimeImmutable $cgu_validated_at): static
+    public function setCguValidatedAt(\DateTimeImmutable $cguValidatedAt): static
     {
-        $this->cgu_validated_at = $cgu_validated_at;
+        $this->cguValidatedAt = $cguValidatedAt;
 
         return $this;
     }
 
     public function isVerified(): ?bool
     {
-        return $this->is_verified;
+        return $this->isVerified;
     }
 
-    public function setIsVerified(bool $is_verified): static
+    public function setIsVerified(bool $isVerified): static
     {
-        $this->is_verified = $is_verified;
+        $this->isVerified = $isVerified;
 
         return $this;
     }
@@ -228,12 +228,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getDeletedAt(): ?\DateTimeImmutable
     {
-        return $this->deleted_at;
+        return $this->deletedAt;
     }
 
-    public function setDeletedAt(?\DateTimeImmutable $deleted_at): static
+    public function setDeletedAt(?\DateTimeImmutable $deletedAt): static
     {
-        $this->deleted_at = $deleted_at;
+        $this->deletedAt = $deletedAt;
 
         return $this;
     }

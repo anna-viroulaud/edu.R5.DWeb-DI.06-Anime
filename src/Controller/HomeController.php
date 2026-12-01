@@ -14,7 +14,7 @@ class HomeController extends AbstractController
     public function index(AnimeRepository $animes): Response
     {
         return $this->render('home/index.html.twig', [
-            'latest' => $animes->findBy(['deleted_at' => null], ['created_at' => 'DESC'], 10),
+            'latest' => $animes->findBy(['deletedAt' => null], ['createdAt' => 'DESC'], 10),
         ]);
     }
 }

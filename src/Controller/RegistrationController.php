@@ -15,38 +15,34 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class RegistrationController extends AbstractController
 {
-
     #[Route('/register', name: 'app_register')]
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, Security $security): Response
     {
-        $user = new User();
+        $user = new User(); // la date de création est remplie par le constructeur
         $form = $this->createForm(RegistrationFormType::class, $user);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-        /** @var string $plainPassword */
-        $plainPassword = $form->get('plainPassword')->getData();
+            /** @var string $plainPassword */
+            $plainPassword = $form->get('plainPassword')->getData();
 
-        // encode the plain password
-        $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
-        // La case RGPD est obligatoire : on enregistre la date à laquelle elle a été cochée
-        $now = new \DateTimeImmutable();
-        $user
-        ->setCreatedAt($now)
-        ->setCguValidatedAt($now)
-        ;
+            // On enregistre le mot de passe chiffré, jamais en clair
+            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
 
-        $entityManager->persist($user);
-        $entityManager->flush();
+            // La case des conditions est obligatoire : on enregistre la date à laquelle elle a été cochée
+            $user->setCguValidatedAt(new \DateTimeImmutable());
 
-        $security->login($user, UserAuthentificator::class, 'main');
+            $entityManager->persist($user);
+            $entityManager->flush();
 
-        return $this->redirectToRoute('app_home');
-    }
+            // Le nouveau membre est connecté directement, puis envoyé sur l'accueil
+            $security->login($user, UserAuthentificator::class, 'main');
+
+            return $this->redirectToRoute('app_home');
+        }
 
         return $this->render('registration/register.html.twig', [
             'registrationForm' => $form,
         ]);
     }
-
 }
