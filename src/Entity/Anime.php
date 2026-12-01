@@ -2,12 +2,22 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use App\Repository\AnimeRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
+// API Platform : /api/animes (liste) et /api/animes/{id} (une fiche), en lecture seule.
+// Seuls les champs avec le groupe 'anime:read' apparaissent dans le JSON.
+#[ApiResource(
+    operations: [new GetCollection(), new Get()],
+    normalizationContext: ['groups' => ['anime:read']],
+)]
 #[ORM\Entity(repositoryClass: AnimeRepository::class)]
 class Anime
 {
@@ -20,18 +30,23 @@ class Anime
     private ?int $mal_id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['anime:read'])]
     private ?string $title = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(['anime:read'])]
     private ?string $synopsis = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['anime:read'])]
     private ?int $release_year = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['anime:read'])]
     private ?int $episodes_count = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['anime:read'])]
     private ?string $poster_image = null;
 
     #[ORM\Column]
@@ -48,6 +63,7 @@ class Anime
 
     #[ORM\ManyToOne(inversedBy: 'animes')]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    #[Groups(['anime:read'])]
     private ?Studio $studio = null;
 
     #[ORM\ManyToOne]
@@ -58,6 +74,7 @@ class Anime
      * @var Collection<int, Genre>
      */
     #[ORM\ManyToMany(targetEntity: Genre::class, inversedBy: 'animes')]
+    #[Groups(['anime:read'])]
     private Collection $genres;
 
     /**

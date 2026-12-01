@@ -1,0 +1,11 @@
+api_platform:
+    title: AniWiki API
+    version: 1.0.0
+    # Formats de réponse : JSON-LD (par défaut) et JSON simple
+    formats:
+        jsonld: ['application/ld+json']
+        json: ['application/json']
+    defaults:
+        stateless: true
+        cache_headers:
+            vary: ['Content-Type', 'Authorization', 'Origin']

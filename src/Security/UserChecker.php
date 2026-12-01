@@ -14,7 +14,6 @@ class UserChecker implements UserCheckerInterface
     {
     }
 
-    // Après la vérification du mot de passe : on refuse les comptes bloqués
     public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
     {
         if ($user instanceof User && $user->isBlocked()) {

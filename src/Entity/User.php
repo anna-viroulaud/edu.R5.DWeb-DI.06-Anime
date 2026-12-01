@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
@@ -21,6 +22,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    // Sequentially : les règles sont testées dans l'ordre, on affiche seulement la première erreur
+    #[Assert\Sequentially([
+        new Assert\NotBlank(message: "L'adresse email est obligatoire."),
+        new Assert\Length(max: 180, maxMessage: "L'adresse email est trop longue ({{ limit }} caractères maximum)."),
+        new Assert\Regex(pattern: '/^\S+$/', message: "L'adresse email ne doit pas contenir d'espace."),
+        new Assert\Regex(pattern: '/@/', message: "Il manque l'arobase (@) dans l'adresse email."),
+        new Assert\Regex(pattern: '/^[^@]*@[^@]*$/', message: "L'adresse email ne doit contenir qu'une seule arobase (@)."),
+        new Assert\Regex(pattern: '/^[^@]/', message: "Il manque le texte avant l'arobase (exemple : nom@site.com)."),
+        new Assert\Regex(pattern: '/@[^.]/',message: "Il manque le texte après l'arobase (exemple : nom@site.com)."),
+        new Assert\Regex(pattern: '/@.+\.[^.]+$/', message: "Il manque la fin de l'adresse email, comme .com ou .fr."),
+        new Assert\Email(message: "L'adresse email contient un caractère interdit ou est mal écrite (exemple : nom@site.com)."),
+    ])]
     private ?string $email = null;
 
     /**
@@ -51,6 +64,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeImmutable $deleted_at = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\Regex(pattern: '/^\p{L}+$/u', message: 'Le pseudo ne peut contenir que des lettres.')]
     private ?string $pseudo = null;
 
     /**
@@ -68,7 +82,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __construct()
     {
         $this->created_at = new \DateTimeImmutable();
-        $this->cgu_validated_at = new \DateTimeImmutable();
         $this->is_verified = false;
         $this->reviews = new ArrayCollection();
         $this->trackers = new ArrayCollection();
