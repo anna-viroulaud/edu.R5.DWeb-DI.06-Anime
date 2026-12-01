@@ -42,9 +42,7 @@ class AnimeController extends AbstractController
     #[Route('/animes/{id}', name: 'app_anime_show', requirements: ['id' => '\d+'])]
     public function show(Anime $anime, ReviewRepository $reviews, TrackerRepository $trackers): Response
     {
-        if ($anime->getDeletedAt()) {
-            throw $this->createNotFoundException();
-        }
+        $this->notFoundIfDeleted($anime);
 
         $animeReviews = $reviews->findBy(['anime' => $anime], ['createdAt' => 'DESC']);
 
@@ -99,6 +97,7 @@ class AnimeController extends AbstractController
     #[Route('/animes/{id}/edit', name: 'app_anime_edit', requirements: ['id' => '\d+'])]
     public function edit(Anime $anime, Request $request, EntityManagerInterface $em): Response
     {
+        $this->notFoundIfDeleted($anime);
         if (!$this->canEdit($anime)) {
             throw $this->createAccessDeniedException("Tu n'as pas créé cette fiche.");
         }
@@ -119,6 +118,7 @@ class AnimeController extends AbstractController
     #[Route('/animes/{id}/delete', name: 'app_anime_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Anime $anime, Request $request, EntityManagerInterface $em): Response
     {
+        $this->notFoundIfDeleted($anime);
         if (!$this->canEdit($anime)) {
             throw $this->createAccessDeniedException("Tu n'as pas créé cette fiche.");
         }
@@ -134,6 +134,7 @@ class AnimeController extends AbstractController
     #[Route('/animes/{id}/review', name: 'app_anime_review', methods: ['POST'])]
     public function review(Anime $anime, Request $request, ReviewRepository $reviews, EntityManagerInterface $em): Response
     {
+        $this->notFoundIfDeleted($anime);
         $this->denyAccessUnlessGranted('ROLE_USER');
         $this->checkCsrf($request, 'review'.$anime->getId());
         $user = $this->getUser();
@@ -158,6 +159,7 @@ class AnimeController extends AbstractController
     #[Route('/animes/{id}/track', name: 'app_anime_track', methods: ['POST'])]
     public function track(Anime $anime, Request $request, TrackerRepository $trackers, EntityManagerInterface $em): Response
     {
+        $this->notFoundIfDeleted($anime);
         $this->denyAccessUnlessGranted('ROLE_USER');
         $this->checkCsrf($request, 'track'.$anime->getId());
         $user = $this->getUser();
@@ -194,6 +196,14 @@ class AnimeController extends AbstractController
         $em->flush();
 
         return $this->redirectToRoute('app_anime_show', ['id' => $anime->getId()]);
+    }
+
+    // Une fiche supprimée (masquée) se comporte comme si elle n'existait pas : erreur 404
+    private function notFoundIfDeleted(Anime $anime): void
+    {
+        if ($anime->getDeletedAt()) {
+            throw $this->createNotFoundException();
+        }
     }
 
     // Refuse le formulaire si son jeton CSRF (champ caché _token) n'est pas le bon :
