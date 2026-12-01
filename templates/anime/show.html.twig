@@ -9,28 +9,28 @@
     </div>
 
     <div>
-        <span class="eyebrow">{{ anime.studio ? anime.studio.name : 'Studio inconnu' }}</span>
+        <span class="eyebrow">{{ anime.studio ? anime.studio.name : 'Unknown studio' }}</span>
         <h1>{{ anime.title }}</h1>
-        {% if anime.createdBy %}<p class="muted">Fiche ajoutée par <strong>{{ anime.createdBy.pseudo }}</strong></p>{% endif %}
+        {% if anime.createdBy %}<p class="muted">Added by <strong>{{ anime.createdBy.pseudo }}</strong></p>{% endif %}
 
         {% if canEdit %}
             <div class="actions">
-                <a class="btn btn-outline" href="{{ path('app_anime_edit', {id: anime.id}) }}">Modifier la fiche</a>
-                <form class="inline" method="post" action="{{ path('app_anime_delete', {id: anime.id}) }}" onsubmit="return confirm('Supprimer cette fiche ?')">
+                <a class="btn btn-outline" href="{{ path('app_anime_edit', {id: anime.id}) }}">Edit</a>
+                <form class="inline" method="post" action="{{ path('app_anime_delete', {id: anime.id}) }}" onsubmit="return confirm('Delete this anime?')">
                     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ anime.id) }}">
-                    <button class="btn-outline">Supprimer</button>
+                    <button class="btn-outline">Delete</button>
                 </form>
             </div>
         {% endif %}
 
         <ul class="info-list">
-            <li>Année : <strong>{{ anime.releaseYear ?? '?' }}</strong></li>
-            <li>Épisodes : <strong>{{ anime.episodesCount ?? '?' }}</strong></li>
-            <li>Genres :
+            <li>Year: <strong>{{ anime.releaseYear ?? '?' }}</strong></li>
+            <li>Episodes: <strong>{{ anime.episodesCount ?? '?' }}</strong></li>
+            <li>Genres:
                 {% for genre in anime.genres %}{{ genre.name }}{{ not loop.last ? ', ' }}{% else %}-{% endfor %}
             </li>
-            <li>Note moyenne :
-                <strong>{{ average is not null ? average|number_format(1) ~ '/5 (' ~ reviews|length ~ ' avis)' : 'pas encore noté' }}</strong>
+            <li>Average rating:
+                <strong>{{ average is not null ? average|number_format(1) ~ '/5 (' ~ reviews|length ~ ' reviews)' : 'not rated yet' }}</strong>
             </li>
         </ul>
         <p>{{ anime.synopsis|nl2br }}</p>
@@ -39,11 +39,11 @@
 
 {% if app.user %}
 <div class="panel">
-    <h2>Ma liste</h2>
+    <h2>My list</h2>
     {% if tracker %}
         <p>
             <strong>{{ statuses[tracker.status] ?? tracker.status }}</strong>
-            {% if tracker.status == 'watching' %}· {{ tracker.episodesWatched }}/{{ anime.episodesCount ?? '?' }} épisodes vus{% endif %}
+            {% if tracker.status == 'watching' %}· {{ tracker.episodesWatched }}/{{ anime.episodesCount ?? '?' }} episodes watched{% endif %}
         </p>
     {% endif %}
     <form method="post" action="{{ path('app_anime_track', {id: anime.id}) }}">
@@ -53,25 +53,25 @@
                 <option value="{{ key }}" {{ tracker and tracker.status == key ? 'selected' }}>{{ label }}</option>
             {% endfor %}
         </select>
-        <label>Épisodes vus (si « En cours ») :
+        <label>Episodes watched (if "Watching"):
             <input type="number" name="episodes" min="0" {% if anime.episodesCount %}max="{{ anime.episodesCount }}"{% endif %} value="{{ tracker ? tracker.episodesWatched : 0 }}">
         </label>
-        <button>{{ tracker ? 'Mettre à jour' : 'Ajouter à ma liste' }}</button>
+        <button>{{ tracker ? 'Update' : 'Add to my list' }}</button>
     </form>
 </div>
 {% endif %}
 
 <div class="panel">
-    <h2>Notes</h2>
+    <h2>Reviews</h2>
     {% if app.user %}
         <form method="post" action="{{ path('app_anime_review', {id: anime.id}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('review' ~ anime.id) }}">
-            <label>Ta note (1-5) : <input type="number" name="rating" min="1" max="5" required></label><br><br>
-            <textarea name="comment" rows="3" placeholder="Un commentaire (facultatif)"></textarea><br>
-            <button>Noter</button>
+            <label>Your rating (1-5): <input type="number" name="rating" min="1" max="5" required></label><br><br>
+            <textarea name="comment" rows="3" placeholder="A comment (optional)"></textarea><br>
+            <button>Rate</button>
         </form>
     {% else %}
-        <p><a class="rating" href="{{ path('app_login') }}">Connecte-toi</a> pour noter cet anime.</p>
+        <p><a class="rating" href="{{ path('app_login') }}">Log in</a> to rate this anime.</p>
     {% endif %}
 
     {% for review in reviews %}
@@ -80,7 +80,7 @@
             {% if review.comment %}<p>{{ review.comment|nl2br }}</p>{% endif %}
         </div>
     {% else %}
-        <p class="muted">Aucune note pour l'instant.</p>
+        <p class="muted">No reviews yet.</p>
     {% endfor %}
 </div>
 {% endblock %}

@@ -32,9 +32,9 @@ class Tracker
     private ?Anime $anime = null;
 
     public const STATUSES = [
-        'plan_to_watch' => 'À voir',
-        'watching' => 'En cours',
-        'completed' => 'Terminé',
+        'plan_to_watch' => 'Plan to watch',
+        'watching' => 'Watching',
+        'completed' => 'Completed',
     ];
 
     public function __construct()

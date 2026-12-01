@@ -27,7 +27,7 @@ class AnimeCrudController extends AbstractCrudController
             TextareaField::new('synopsis'),
             IntegerField::new('release_year'),
             IntegerField::new('episodes_count'),
-            TextField::new('poster_image', "URL de l'affiche")->hideOnIndex(),
+            TextField::new('poster_image', 'Poster URL')->hideOnIndex(),
             BooleanField::new('is_featured'),
             AssociationField::new('studio'),
             AssociationField::new('genres'),

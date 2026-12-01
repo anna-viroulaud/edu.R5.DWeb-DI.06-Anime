@@ -1,9 +1,9 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-<h1>Derniers ajouts</h1>
+<h1>Latest additions</h1>
 <div class="grid">
-    {% for anime in latest %}{% include 'anime/_card.html.twig' %}{% else %}<p class="muted">Aucun anime pour l'instant.</p>{% endfor %}
+    {% for anime in latest %}{% include 'anime/_card.html.twig' %}{% else %}<p class="muted">No anime yet.</p>{% endfor %}
 </div>
-<p><a href="{{ path('app_anime_index') }}">Voir tout le catalogue →</a></p>
+<p><a href="{{ path('app_anime_index') }}">See the full catalogue →</a></p>
 {% endblock %}

@@ -17,7 +17,7 @@ class UserChecker implements UserCheckerInterface
     public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
     {
         if ($user instanceof User && $user->isBlocked()) {
-            throw new CustomUserMessageAccountStatusException('Ton compte a été bloqué par un administrateur.');
+            throw new CustomUserMessageAccountStatusException('Your account has been blocked by an administrator.');
         }
     }
 }

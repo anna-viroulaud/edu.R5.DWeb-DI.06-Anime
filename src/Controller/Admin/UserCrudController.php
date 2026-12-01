@@ -36,7 +36,7 @@ class UserCrudController extends AbstractCrudController
 
             // Champ séparé, non enregistré tel quel : on le chiffre avant de sauvegarder.
             // Obligatoire à la création, laisser vide en modification pour garder l'ancien.
-            TextField::new('plainPassword', 'Mot de passe')
+            TextField::new('plainPassword', 'Password')
                 ->setFormType(PasswordType::class)
                 ->setFormTypeOption('mapped', false)
                 ->setRequired($pageName === Crud::PAGE_NEW)
@@ -44,7 +44,7 @@ class UserCrudController extends AbstractCrudController
 
             ArrayField::new('roles'),
             BooleanField::new('is_verified'),
-            BooleanField::new('blocked', 'Bloqué'),
+            BooleanField::new('blocked', 'Blocked'),
             DateTimeField::new('created_at')->hideOnForm(),
             DateTimeField::new('cgu_validated_at')->hideOnForm(),
         ];

@@ -24,8 +24,8 @@ class ReviewCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setEntityLabelInSingular('Avis')
-            ->setEntityLabelInPlural('Avis')
+            ->setEntityLabelInSingular('Review')
+            ->setEntityLabelInPlural('Reviews')
             ->setDefaultSort(['createdAt' => 'DESC']); // les plus récents en premier
     }
 
@@ -39,10 +39,10 @@ class ReviewCrudController extends AbstractCrudController
     {
         return [
             IdField::new('id')->hideOnForm(),
-            AssociationField::new('user', 'Auteur')->hideOnForm(),
-            AssociationField::new('anime', 'Animé')->hideOnForm(),
-            IntegerField::new('rating', 'Note /5'),
-            TextareaField::new('comment', 'Commentaire'),
+            AssociationField::new('user', 'Author')->hideOnForm(),
+            AssociationField::new('anime', 'Anime')->hideOnForm(),
+            IntegerField::new('rating', 'Rating /5'),
+            TextareaField::new('comment', 'Comment'),
             DateTimeField::new('createdAt', 'Date')->hideOnForm(),
         ];
     }

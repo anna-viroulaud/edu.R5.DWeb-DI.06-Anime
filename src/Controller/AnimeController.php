@@ -99,7 +99,7 @@ class AnimeController extends AbstractController
     {
         $this->notFoundIfDeleted($anime);
         if (!$this->canEdit($anime)) {
-            throw $this->createAccessDeniedException("Tu n'as pas créé cette fiche.");
+            throw $this->createAccessDeniedException("You didn't create this anime.");
         }
 
         $form = $this->createForm(AnimeType::class, $anime);
@@ -120,7 +120,7 @@ class AnimeController extends AbstractController
     {
         $this->notFoundIfDeleted($anime);
         if (!$this->canEdit($anime)) {
-            throw $this->createAccessDeniedException("Tu n'as pas créé cette fiche.");
+            throw $this->createAccessDeniedException("You didn't create this anime.");
         }
         $this->checkCsrf($request, 'delete'.$anime->getId());
 
@@ -211,7 +211,7 @@ class AnimeController extends AbstractController
     private function checkCsrf(Request $request, string $id): void
     {
         if (!$this->isCsrfTokenValid($id, $request->request->getString('_token'))) {
-            throw $this->createAccessDeniedException('Jeton CSRF invalide, recharge la page.');
+            throw $this->createAccessDeniedException('Invalid CSRF token, please reload the page.');
         }
     }
 

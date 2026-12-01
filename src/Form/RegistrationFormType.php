@@ -19,35 +19,41 @@ class RegistrationFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('email', EmailType::class, ['empty_data' => ''])
+            ->add('email', EmailType::class, [
+                'label' => 'Email address',
+                'empty_data' => '',
+            ])
             ->add('pseudo', TextType::class, [
+                'label' => 'Username',
                 'constraints' => [
-                    new NotBlank(message: 'Please enter a username'),
+                    new NotBlank(message: 'Please enter a username.'),
                     new Length(
                         max: 255,
-                        maxMessage: 'Your username cannot be longer than {{ limit }} characters',
-                    ),
-                ],
-            ])
-            ->add('agreeTerms', CheckboxType::class, [
-                                'mapped' => false,
-                'constraints' => [
-                    new IsTrue(
-                        message: 'You should agree to our terms.',
+                        maxMessage: 'Your username cannot be longer than {{ limit }} characters.',
                     ),
                 ],
             ])
             ->add('plainPassword', PasswordType::class, [
+                'label' => 'Password',
                 'mapped' => false,
                 'attr' => ['autocomplete' => 'new-password'],
                 'constraints' => [
                     new NotBlank(
-                        message: 'Please enter a password',
+                        message: 'Please enter a password.',
                     ),
                     new Length(
                         min: 6,
-                        minMessage: 'Your password should be at least {{ limit }} characters',
+                        minMessage: 'Your password must be at least {{ limit }} characters long.',
                         max: 4096,
+                    ),
+                ],
+            ])
+            ->add('agreeTerms', CheckboxType::class, [
+                'label' => 'I agree to the terms of use',
+                'mapped' => false,
+                'constraints' => [
+                    new IsTrue(
+                        message: 'You must agree to the terms of use.',
                     ),
                 ],
             ])

@@ -13,7 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
-#[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
+#[UniqueEntity(fields: ['email'], message: 'There is already an account with this email address.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -24,15 +24,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180)]
     // Sequentially : les règles sont testées dans l'ordre, on affiche seulement la première erreur
     #[Assert\Sequentially([
-        new Assert\NotBlank(message: "L'adresse email est obligatoire."),
-        new Assert\Length(max: 180, maxMessage: "L'adresse email est trop longue ({{ limit }} caractères maximum)."),
-        new Assert\Regex(pattern: '/^\S+$/', message: "L'adresse email ne doit pas contenir d'espace."),
-        new Assert\Regex(pattern: '/@/', message: "Il manque l'arobase (@) dans l'adresse email."),
-        new Assert\Regex(pattern: '/^[^@]*@[^@]*$/', message: "L'adresse email ne doit contenir qu'une seule arobase (@)."),
-        new Assert\Regex(pattern: '/^[^@]/', message: "Il manque le texte avant l'arobase (exemple : nom@site.com)."),
-        new Assert\Regex(pattern: '/@[^.]/',message: "Il manque le texte après l'arobase (exemple : nom@site.com)."),
-        new Assert\Regex(pattern: '/@.+\.[^.]+$/', message: "Il manque la fin de l'adresse email, comme .com ou .fr."),
-        new Assert\Email(message: "L'adresse email contient un caractère interdit ou est mal écrite (exemple : nom@site.com)."),
+        new Assert\NotBlank(message: 'Please enter an email address.'),
+        new Assert\Length(max: 180, maxMessage: 'The email address is too long ({{ limit }} characters maximum).'),
+        new Assert\Regex(pattern: '/^\S+$/', message: 'The email address must not contain spaces.'),
+        new Assert\Regex(pattern: '/@/', message: 'The email address is missing the @ sign.'),
+        new Assert\Regex(pattern: '/^[^@]*@[^@]*$/', message: 'The email address must contain only one @ sign.'),
+        new Assert\Regex(pattern: '/^[^@]/', message: 'Something is missing before the @ sign (example: name@site.com).'),
+        new Assert\Regex(pattern: '/@[^.]/',message: 'Something is missing after the @ sign (example: name@site.com).'),
+        new Assert\Regex(pattern: '/@.+\.[^.]+$/', message: 'The email address is missing its ending, such as .com or .org.'),
+        new Assert\Email(message: 'The email address contains an invalid character or is badly written (example: name@site.com).'),
     ])]
     private ?string $email = null;
 
@@ -64,7 +64,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeImmutable $deleted_at = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\Regex(pattern: '/^\p{L}+$/u', message: 'Le pseudo ne peut contenir que des lettres.')]
+    #[Assert\Regex(pattern: '/^\p{L}+$/u', message: 'Your username can only contain letters.')]
     private ?string $pseudo = null;
 
     /**

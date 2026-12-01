@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,17 +26,17 @@
             <div class="container">
                 <a class="logo" href="{{ path('app_home') }}"><span class="logo-mark">A</span> AniWiki</a>
                 <nav class="nav-links">
-                    <a href="{{ path('app_home') }}">Accueil</a>
+                    <a href="{{ path('app_home') }}">Home</a>
                     <a href="{{ path('app_anime_index') }}">Catalogue</a>
-                    {% if app.user %}<a href="{{ path('app_profile') }}">Mon profil</a>{% endif %}
+                    {% if app.user %}<a href="{{ path('app_profile') }}">My profile</a>{% endif %}
                 </nav>
                 <div class="nav-right">
                     {% if app.user %}
-                        <a class="btn" href="{{ path('app_anime_new') }}">+ Ajouter une fiche</a>                        <span class="muted">{{ app.user.pseudo }}</span>
-                        <a href="{{ path('app_logout') }}">Déconnexion</a>
+                        <a class="btn" href="{{ path('app_anime_new') }}">+ Add an anime</a>                        <span class="muted">{{ app.user.pseudo }}</span>
+                        <a href="{{ path('app_logout') }}">Log out</a>
                     {% else %}
-                        <a href="{{ path('app_login') }}">Connexion</a>
-                        <a class="btn" href="{{ path('app_register') }}">Inscription</a>
+                        <a href="{{ path('app_login') }}">Log in</a>
+                        <a class="btn" href="{{ path('app_register') }}">Sign up</a>
                     {% endif %}
                 </div>
             </div>
@@ -50,7 +50,7 @@
         <footer class="site-footer">
             <div class="container">
                 <span><strong>AniWiki</strong></span>
-                <span>Le catalogue animé construit par sa communauté.</span>
+                <span>The anime catalogue built by its community.</span>
             </div>
         </footer>
     </body>

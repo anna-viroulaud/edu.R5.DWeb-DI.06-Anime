@@ -19,10 +19,10 @@ class AnimeType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('title', TextType::class, ['label' => 'Titre'])
+            ->add('title', TextType::class, ['label' => 'Title'])
             ->add('synopsis', TextareaType::class, ['label' => 'Synopsis', 'required' => false])
-            ->add('releaseYear', IntegerType::class, ['label' => 'Année', 'required' => false])
-            ->add('episodesCount', IntegerType::class, ['label' => "Nombre d'épisodes", 'required' => false])
+            ->add('releaseYear', IntegerType::class, ['label' => 'Year', 'required' => false])
+            ->add('episodesCount', IntegerType::class, ['label' => 'Number of episodes', 'required' => false])
             ->add('studio', EntityType::class, [
                 'class' => Studio::class,
                 'choice_label' => 'name',
@@ -37,7 +37,7 @@ class AnimeType extends AbstractType
                 'expanded' => true,
                 'required' => false,
             ])
-            ->add('posterImage', TextType::class, ['label' => "URL de l'affiche", 'required' => false]);
+            ->add('posterImage', TextType::class, ['label' => 'Poster URL', 'required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
