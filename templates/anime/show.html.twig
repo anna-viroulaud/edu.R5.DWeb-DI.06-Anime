@@ -17,6 +17,7 @@
             <div class="actions">
                 <a class="btn btn-outline" href="{{ path('app_anime_edit', {id: anime.id}) }}">Modifier la fiche</a>
                 <form class="inline" method="post" action="{{ path('app_anime_delete', {id: anime.id}) }}" onsubmit="return confirm('Supprimer cette fiche ?')">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ anime.id) }}">
                     <button class="btn-outline">Supprimer</button>
                 </form>
             </div>
@@ -46,6 +47,7 @@
         </p>
     {% endif %}
     <form method="post" action="{{ path('app_anime_track', {id: anime.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('track' ~ anime.id) }}">
         <select name="status">
             {% for key, label in statuses %}
                 <option value="{{ key }}" {{ tracker and tracker.status == key ? 'selected' }}>{{ label }}</option>
@@ -63,6 +65,7 @@
     <h2>Notes</h2>
     {% if app.user %}
         <form method="post" action="{{ path('app_anime_review', {id: anime.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('review' ~ anime.id) }}">
             <label>Ta note (1-5) : <input type="number" name="rating" min="1" max="5" required></label><br><br>
             <textarea name="comment" rows="3" placeholder="Un commentaire (facultatif)"></textarea><br>
             <button>Noter</button>

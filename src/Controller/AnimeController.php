@@ -117,11 +117,12 @@ class AnimeController extends AbstractController
 
     // Supprimer : seulement l'auteur de la fiche (ou un admin)
     #[Route('/animes/{id}/delete', name: 'app_anime_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function delete(Anime $anime, EntityManagerInterface $em): Response
+    public function delete(Anime $anime, Request $request, EntityManagerInterface $em): Response
     {
         if (!$this->canEdit($anime)) {
             throw $this->createAccessDeniedException("Tu n'as pas créé cette fiche.");
         }
+        $this->checkCsrf($request, 'delete'.$anime->getId());
 
         $anime->setDeletedAt(new \DateTimeImmutable()); // la fiche est masquée, pas effacée
         $em->flush();
@@ -134,9 +135,10 @@ class AnimeController extends AbstractController
     public function review(Anime $anime, Request $request, ReviewRepository $reviews, EntityManagerInterface $em): Response
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
+        $this->checkCsrf($request, 'review'.$anime->getId());
         $user = $this->getUser();
 
-        $review = $reviews->findOneBy(['anime' => $anime, 'user' => $user]);
+        $review =$reviews->findOneBy(['anime' => $anime, 'user' => $user]);
         if (!$review) {
             $review = new Review();
             $review->setUser($user);
@@ -157,9 +159,10 @@ class AnimeController extends AbstractController
     public function track(Anime $anime, Request $request, TrackerRepository $trackers, EntityManagerInterface $em): Response
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
+        $this->checkCsrf($request, 'track'.$anime->getId());
         $user = $this->getUser();
 
-        $tracker = $trackers->findOneBy(['anime' => $anime, 'user' => $user]);
+        $tracker =$trackers->findOneBy(['anime' => $anime, 'user' => $user]);
         if (!$tracker) {
             $tracker = new Tracker();
             $tracker->setUser($user);
@@ -191,6 +194,15 @@ class AnimeController extends AbstractController
         $em->flush();
 
         return $this->redirectToRoute('app_anime_show', ['id' => $anime->getId()]);
+    }
+
+    // Refuse le formulaire si son jeton CSRF (champ caché _token) n'est pas le bon :
+    // ça empêche un autre site d'envoyer le formulaire à la place du membre
+    private function checkCsrf(Request $request, string $id): void
+    {
+        if (!$this->isCsrfTokenValid($id, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide, recharge la page.');
+        }
     }
 
     // true si l'utilisateur connecté est l'auteur de la fiche ou un admin
