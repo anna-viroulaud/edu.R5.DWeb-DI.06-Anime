@@ -1,9 +1,73 @@
 {% extends 'base.html.twig' %}
 
-{% block body %}
-<h1>Latest additions</h1>
-<div class="grid">
-    {% for anime in latest %}{% include 'anime/_card.html.twig' %}{% else %}<p class="muted">No anime yet.</p>{% endfor %}
-</div>
-<p><a href="{{ path('app_anime_index') }}">See the full catalogue →</a></p>
+{# Le hero prend toute la largeur : il est placé avant le conteneur centré #}
+{% block main %}
+<section class="hero">
+    {# Images décoratives de la maquette Figma (public/images/hero) #}
+    <img class="hero-wave" src="{{ asset('images/hero/wave.svg') }}" alt="">
+
+    <div class="hero-stage">
+
+    {# Vignettes : les affiches des derniers animés ajoutés (8 maximum, seulement ceux qui ont une affiche).
+       Chaque vignette a sa place dans la maquette : v1, v2… v8 #}
+    {% for anime in latest|filter(a => a.posterImage)|slice(0, 8) %}
+        <a class="vignette v{{ loop.index }}" href="{{ path('app_anime_show', {id: anime.id}) }}" title="{{ anime.title }}">
+            <img src="{{ anime.posterImage }}" alt="{{ anime.title }}">
+        </a>
+    {% endfor %}
+
+    <div class="hero-content">
+        <span class="hero-pill">The catalogue made by those who watch</span>
+        <h1 class="hero-title">AniWiki</h1>
+        <p class="hero-tagline">every story deserves to be found</p>
+        <div class="hero-actions">
+            <a class="hero-btn" href="{{ path('app_anime_index') }}">explore the catalogue</a>
+            <a class="hero-btn" href="{{ path('app_anime_new') }}">
+                <img src="{{ asset('images/hero/plus.svg') }}" width="18" height="18" alt="">
+                Add an anime
+            </a>
+        </div>
+    </div>
+
+    <a class="hero-tab" href="#latest">latest additions</a>
+    </div>
+</section>
+
+<main class="container">
+    {% for message in app.flashes('success') %}<div class="flash">{{ message }}</div>{% endfor %}
+
+    <div class="section-head" id="latest">
+        <div>
+            <span class="eyebrow">Freshly added</span>
+            <h2>Latest additions</h2>
+            <p class="muted">The 10 most recent anime added to the catalogue.</p>
+        </div>
+        <a href="{{ path('app_anime_index') }}">See all →</a>
+    </div>
+    <div class="grid">
+        {% for anime in latest %}{% include 'anime/_card.html.twig' %}{% else %}<p class="muted">No anime yet.</p>{% endfor %}
+    </div>
+
+    <section class="pitch">
+        <div>
+            <span class="eyebrow">More than a database</span>
+            <h2>A living catalogue, written by many hands.</h2>
+        </div>
+        <div class="pitch-item">
+            <small>01</small>
+            <h3>Add the unfindable</h3>
+            <p>Indie projects, webtoons, Wattpad: no story is left out.</p>
+        </div>
+        <div class="pitch-item">
+            <small>02</small>
+            <h3>Share your view</h3>
+            <p>Rate and review to help other members pick their next watch.</p>
+        </div>
+        <div class="pitch-item">
+            <small>03</small>
+            <h3>Keep track</h3>
+            <p>Plan to watch, watching or completed: your progress stays clear, episode after episode.</p>
+        </div>
+    </section>
+</main>
 {% endblock %}

@@ -2,7 +2,8 @@
     <div class="card-poster">
         {% if anime.posterImage %}<img src="{{ anime.posterImage }}" alt="{{ anime.title }}">{% endif %}
     </div>
-    <div class="card-meta">{{ anime.studio ? anime.studio.name ~ ' · ' }}{{ anime.releaseYear ?? '?' }}</div>
     <div class="card-title">{{ anime.title }}</div>
-    <div class="card-genres">{{ anime.genres|map(g => g.name)|join(', ') }}</div>
+    <div class="card-meta">{{ anime.studio ? anime.studio.name ~ ' · ' }}{{ anime.releaseYear ?? '?' }}</div>
+    {# importé depuis AniList (il a un identifiant MyAnimeList) ou ajouté par un membre #}
+    {% if anime.malId %}<span class="tag">AniList</span>{% else %}<span class="tag tag-community">Community</span>{% endif %}
 </a>

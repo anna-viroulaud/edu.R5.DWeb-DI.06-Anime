@@ -3,84 +3,145 @@
 {% block title %}{{ anime.title }}{% endblock %}
 
 {% block body %}
-<div class="anime-detail">
+<section class="detail-hero">
     <div class="card-poster">
         {% if anime.posterImage %}<img src="{{ anime.posterImage }}" alt="{{ anime.title }}">{% endif %}
     </div>
 
     <div>
-        <span class="eyebrow">{{ anime.studio ? anime.studio.name : 'Unknown studio' }}</span>
+        <div class="breadcrumb"><a href="{{ path('app_anime_index') }}">Catalogue</a> / {{ anime.title }}</div>
+        <div class="chips">
+            {% for genre in anime.genres %}
+                <a class="chip" href="{{ path('app_anime_index', {genre: genre.id}) }}">{{ genre.name }}</a>
+            {% endfor %}
+        </div>
         <h1>{{ anime.title }}</h1>
-        {% if anime.createdBy %}<p class="muted">Added by <strong>{{ anime.createdBy.pseudo }}</strong></p>{% endif %}
 
-        {% if canEdit %}
+        <div class="facts">
+            <div><small>Studio</small><strong>{{ anime.studio ? anime.studio.name : 'Unknown' }}</strong></div>
+            <div><small>Year</small><strong>{{ anime.releaseYear ?? '?' }}</strong></div>
+            <div><small>Episodes</small><strong>{{ anime.episodesCount ?? '?' }}</strong></div>
+            <div><small>Source</small><strong>{{ anime.malId ? 'AniList' : 'Community' }}</strong></div>
+        </div>
+
+        <div class="synopsis">{{ anime.synopsis|nl2br }}</div>
+
+        <div class="score">
+            {% if average is not null %}
+                <strong>{{ average|number_format(1) }}</strong>
+                <div>
+                    {% include 'anime/_stars.html.twig' with {rating: average|round} %}
+                    <div class="muted">Average rating · {{ reviews|length }} review{{ reviews|length > 1 ? 's' }}</div>
+                </div>
+            {% else %}
+                <span class="muted">Not rated yet</span>
+            {% endif %}
+        </div>
+        {% if anime.createdBy %}<p class="muted">Added by <strong>{{ anime.createdBy.pseudo }}</strong></p>{% endif %}
+    </div>
+
+    {# Mon suivi : mêmes champs qu'avant (status, episodes), les statuts sont des boutons radio #}
+    {% if app.user %}
+    <div class="panel">
+        <span class="eyebrow">My list</span>
+        <form method="post" action="{{ path('app_anime_track', {id: anime.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('track' ~ anime.id) }}">
+            <div class="segmented">
+                {% for key, label in statuses %}
+                    <label>
+                        <input type="radio" name="status" value="{{ key }}" {{ (tracker ? tracker.status == key : loop.first) ? 'checked' }}>
+                        <span>{{ label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <label for="episodes" class="muted">Episodes watched (if "Watching")</label>
             <div class="actions">
-                <a class="btn btn-outline" href="{{ path('app_anime_edit', {id: anime.id}) }}">Edit</a>
-                <form class="inline" method="post" action="{{ path('app_anime_delete', {id: anime.id}) }}" onsubmit="return confirm('Delete this anime?')">
-                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ anime.id) }}">
-                    <button class="btn-outline">Delete</button>
-                </form>
+                <input type="number" name="episodes" id="episodes" min="0" {% if anime.episodesCount %}max="{{ anime.episodesCount }}"{% endif %} value="{{ tracker ? tracker.episodesWatched : 0 }}" style="width: 90px">
+                <span class="episodes-count">/ {{ anime.episodesCount ?? '?' }}</span>
+            </div>
+            {% if tracker and anime.episodesCount %}
+                <div class="progress"><span style="width: {{ (tracker.episodesWatched / anime.episodesCount * 100)|round }}%"></span></div>
+            {% endif %}
+
+            <button class="btn-block" style="margin-top: 14px">{{ tracker ? 'Update' : 'Add to my list' }}</button>
+        </form>
+    </div>
+    {% endif %}
+</section>
+
+<section class="detail-body">
+    <div>
+        <h2>Community reviews</h2>
+
+        {% if app.user %}
+            <form method="post" action="{{ path('app_anime_review', {id: anime.id}) }}" class="review-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('review' ~ anime.id) }}">
+                <h3>Your review</h3>
+                <div class="row">
+                    <label for="rating">Your rating (1-5)</label>
+                    <input type="number" name="rating" id="rating" min="1" max="5" required>
+                </div>
+                <textarea name="comment" rows="3" placeholder="A comment (optional)"></textarea>
+                <div class="actions" style="margin-top: 12px">
+                    <button class="btn-soft">Rate</button>
+                </div>
+            </form>
+        {% endif %}
+
+        {% for review in reviews %}
+            <div class="review">
+                <div class="review-head">
+                    <span class="avatar">{{ review.user.pseudo|slice(0, 2)|upper }}</span>
+                    <strong>{{ review.user.pseudo }}</strong>
+                    {% include 'anime/_stars.html.twig' with {rating: review.rating} %}
+                    <span class="muted">· {{ review.createdAt|date('d/m/Y') }}</span>
+                </div>
+                {% if review.comment %}<p>{{ review.comment|nl2br }}</p>{% endif %}
+            </div>
+        {% else %}
+            <p class="muted">No reviews yet.</p>
+        {% endfor %}
+    </div>
+
+    <aside>
+        {% if reviews|length > 0 %}
+            <div class="panel">
+                <h3>Rating breakdown</h3>
+                <div class="bars">
+                    {% for note in 5..1 %}
+                        {% set percent = (reviews|filter(r => r.rating == note)|length / reviews|length * 100)|round %}
+                        <div class="bar">
+                            <span>{{ note }} ★</span>
+                            <div class="progress"><span style="width: {{ percent }}%"></span></div>
+                            <span>{{ percent }} %</span>
+                        </div>
+                    {% endfor %}
+                </div>
             </div>
         {% endif %}
 
-        <ul class="info-list">
-            <li>Year: <strong>{{ anime.releaseYear ?? '?' }}</strong></li>
-            <li>Episodes: <strong>{{ anime.episodesCount ?? '?' }}</strong></li>
-            <li>Genres:
-                {% for genre in anime.genres %}{{ genre.name }}{{ not loop.last ? ', ' }}{% else %}-{% endfor %}
-            </li>
-            <li>Average rating:
-                <strong>{{ average is not null ? average|number_format(1) ~ '/5 (' ~ reviews|length ~ ' reviews)' : 'not rated yet' }}</strong>
-            </li>
-        </ul>
-        <p>{{ anime.synopsis|nl2br }}</p>
-    </div>
-</div>
+        {% if canEdit %}
+            <div class="panel panel-lavender">
+                <h3>You created this anime</h3>
+                <p class="muted">Only you (and the admins) can edit or delete it.</p>
+                <div class="actions">
+                    <a class="btn" href="{{ path('app_anime_edit', {id: anime.id}) }}">Edit</a>
+                    <form class="inline" method="post" action="{{ path('app_anime_delete', {id: anime.id}) }}" onsubmit="return confirm('Delete this anime?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ anime.id) }}">
+                        <button class="btn-outline">Delete</button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
 
-{% if app.user %}
-<div class="panel">
-    <h2>My list</h2>
-    {% if tracker %}
-        <p>
-            <strong>{{ statuses[tracker.status] ?? tracker.status }}</strong>
-            {% if tracker.status == 'watching' %}· {{ tracker.episodesWatched }}/{{ anime.episodesCount ?? '?' }} episodes watched{% endif %}
-        </p>
-    {% endif %}
-    <form method="post" action="{{ path('app_anime_track', {id: anime.id}) }}">
-        <input type="hidden" name="_token" value="{{ csrf_token('track' ~ anime.id) }}">
-        <select name="status">
-            {% for key, label in statuses %}
-                <option value="{{ key }}" {{ tracker and tracker.status == key ? 'selected' }}>{{ label }}</option>
-            {% endfor %}
-        </select>
-        <label>Episodes watched (if "Watching"):
-            <input type="number" name="episodes" min="0" {% if anime.episodesCount %}max="{{ anime.episodesCount }}"{% endif %} value="{{ tracker ? tracker.episodesWatched : 0 }}">
-        </label>
-        <button>{{ tracker ? 'Update' : 'Add to my list' }}</button>
-    </form>
-</div>
-{% endif %}
-
-<div class="panel">
-    <h2>Reviews</h2>
-    {% if app.user %}
-        <form method="post" action="{{ path('app_anime_review', {id: anime.id}) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token('review' ~ anime.id) }}">
-            <label>Your rating (1-5): <input type="number" name="rating" min="1" max="5" required></label><br><br>
-            <textarea name="comment" rows="3" placeholder="A comment (optional)"></textarea><br>
-            <button>Rate</button>
-        </form>
-    {% else %}
-        <p><a class="rating" href="{{ path('app_login') }}">Log in</a> to rate this anime.</p>
-    {% endif %}
-
-    {% for review in reviews %}
-        <div class="review">
-            <strong>{{ review.user.pseudo }}</strong> · <span class="rating">{{ review.rating }}/5</span>
-            {% if review.comment %}<p>{{ review.comment|nl2br }}</p>{% endif %}
-        </div>
-    {% else %}
-        <p class="muted">No reviews yet.</p>
-    {% endfor %}
-</div>
+        {% if not app.user %}
+            <div class="panel panel-soft">
+                <h3>Not logged in?</h3>
+                <p class="muted">Log in to rate this anime and add it to your list.</p>
+                <a class="btn btn-soft" href="{{ path('app_login') }}">Log in</a>
+            </div>
+        {% endif %}
+    </aside>
+</section>
 {% endblock %}

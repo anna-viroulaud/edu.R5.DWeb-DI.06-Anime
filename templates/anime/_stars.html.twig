@@ -1,0 +1,2 @@
+{# 5 étoiles : les `rating` premières sont colorées #}
+<span class="stars">{% for i in 1..5 %}<span class="{{ i > rating ? 'off' }}">★</span>{% endfor %}</span>

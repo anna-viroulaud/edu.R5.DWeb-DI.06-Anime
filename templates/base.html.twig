@@ -7,7 +7,7 @@
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
         {% block stylesheets %}
             <link rel="preconnect" href="https://fonts.googleapis.com">
-            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&family=Manrope:wght@800&display=swap" rel="stylesheet">
             <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         {% endblock %}
 
@@ -22,19 +22,23 @@
         {% endif %}
     </head>
     <body>
+        {# la route actuelle, pour mettre en gras le lien de la page ouverte #}
+        {% set route = app.request.attributes.get('_route') %}
+
+        {% block header %}
         <header class="site-header">
             <div class="container">
-                <a class="logo" href="{{ path('app_home') }}"><span class="logo-mark">A</span> AniWiki</a>
+                <a class="logo" href="{{ path('app_home') }}"><span class="logo-mark">A</span><span>Ani<span class="logo-wiki">Wiki</span></span></a>
                 <nav class="nav-links">
-                    <a href="{{ path('app_home') }}">Home</a>
-                    <a href="{{ path('app_anime_index') }}">Catalogue</a>
-                    {% if app.user %}<a href="{{ path('app_profile') }}">My profile</a>{% endif %}
+                    <a href="{{ path('app_home') }}" class="{{ route == 'app_home' ? 'active' }}">Home</a>
+                    <a href="{{ path('app_anime_index') }}" class="{{ route starts with 'app_anime' and route != 'app_anime_new' ? 'active' }}">Catalogue</a>
+                    {% if app.user %}<a href="{{ path('app_profile') }}" class="{{ route == 'app_profile' ? 'active' }}">My profile</a>{% endif %}
                 </nav>
                 <div class="nav-right">
                     {% if app.user %}
-                        <a class="btn" href="{{ path('app_anime_new') }}">+ Add an anime</a>
-                        <span class="muted">{{ app.user.pseudo }}</span>
-                        <a href="{{ path('app_logout') }}">Log out</a>
+                        <a class="btn" href="{{ path('app_anime_new') }}">+ Add</a>
+                        <a class="avatar" href="{{ path('app_profile') }}" title="{{ app.user.pseudo }}">{{ app.user.pseudo|slice(0, 2)|upper }}</a>
+                        <a class="logout" href="{{ path('app_logout') }}">Log out</a>
                     {% else %}
                         <a href="{{ path('app_login') }}">Log in</a>
                         <a class="btn" href="{{ path('app_register') }}">Sign up</a>
@@ -42,17 +46,25 @@
                 </div>
             </div>
         </header>
+        {% endblock %}
 
+        {% block main %}
         <main class="container">
             {% for message in app.flashes('success') %}<div class="flash">{{ message }}</div>{% endfor %}
             {% block body %}{% endblock %}
         </main>
+        {% endblock %}
 
+        {% block footer %}
         <footer class="site-footer">
             <div class="container">
-                <span><strong>AniWiki</strong></span>
-                <span>The anime catalogue built by its community.</span>
+                <span>© {{ 'now'|date('Y') }} AniWiki — Every story deserves its place.</span>
+                <nav>
+                    <a href="{{ path('app_anime_index') }}">Catalogue</a>
+                    <a href="{{ path('app_anime_new') }}">Add an anime</a>
+                </nav>
             </div>
         </footer>
+        {% endblock %}
     </body>
 </html>

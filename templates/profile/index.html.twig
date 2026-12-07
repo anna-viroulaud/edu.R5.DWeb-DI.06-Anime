@@ -3,18 +3,48 @@
 {% block title %}My profile{% endblock %}
 
 {% block body %}
-<h1>{{ app.user.pseudo }}'s profile</h1>
-<table>
-    <tr><th>Anime</th><th>Status</th><th>Progress</th></tr>
-    {# on n'affiche pas les fiches supprimées #}
-    {% for tracker in trackers|filter(t => t.anime.deletedAt is null) %}
-        <tr>
-            <td><a href="{{ path('app_anime_show', {id: tracker.anime.id}) }}">{{ tracker.anime.title }}</a></td>
-            <td>{{ statuses[tracker.status] ?? tracker.status }}</td>
-            <td>{% if tracker.status == 'watching' %}{{ tracker.episodesWatched }}/{{ tracker.anime.episodesCount ?? '?' }} episodes watched{% else %}-{% endif %}</td>
-        </tr>
+{# on n'affiche pas les fiches supprimées #}
+{% set visible = trackers|filter(t => t.anime.deletedAt is null) %}
+
+<div class="profile-head">
+    <span class="avatar avatar-lg">{{ app.user.pseudo|slice(0, 2)|upper }}</span>
+    <div>
+        <h1>{{ app.user.pseudo }}</h1>
+        <p class="muted">Member since {{ app.user.createdAt|date('F Y') }}</p>
+    </div>
+    <div class="stats">
+        {% for key, label in statuses %}
+            <div class="stat {{ key }}">
+                <strong>{{ visible|filter(t => t.status == key)|length }}</strong>
+                <small>{{ label }}</small>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="follow-list">
+    {% for tracker in visible %}
+        {% set anime = tracker.anime %}
+        <div class="follow">
+            {% if anime.posterImage %}<img src="{{ anime.posterImage }}" alt="">{% else %}<span class="thumb"></span>{% endif %}
+            <div>
+                <a href="{{ path('app_anime_show', {id: anime.id}) }}"><strong>{{ anime.title }}</strong></a>
+                <div class="muted">{{ anime.studio ? anime.studio.name ~ ' · ' }}{{ anime.releaseYear ?? '?' }}</div>
+            </div>
+            <span class="status-badge">{{ statuses[tracker.status] ?? tracker.status }}</span>
+            <div>
+                {% if tracker.status == 'watching' %}
+                    <span class="muted">{{ tracker.episodesWatched }}/{{ anime.episodesCount ?? '?' }} episodes watched</span>
+                    {% if anime.episodesCount %}
+                        <div class="progress progress-dark"><span style="width: {{ (tracker.episodesWatched / anime.episodesCount * 100)|round }}%"></span></div>
+                    {% endif %}
+                {% else %}
+                    <span class="muted">-</span>
+                {% endif %}
+            </div>
+        </div>
     {% else %}
-        <tr><td colspan="3">You aren't following any anime yet.</td></tr>
+        <p class="muted">You aren't following any anime yet.</p>
     {% endfor %}
-</table>
+</div>
 {% endblock %}

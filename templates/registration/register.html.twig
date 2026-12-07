@@ -2,20 +2,32 @@
 
 {% block title %}Sign up{% endblock %}
 
-{% block body %}
-<div class="auth-box">
-    <h1>Sign up</h1>
+{# pas de header ni de footer : la page est en deux colonnes #}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
 
-    {{ form_errors(registrationForm) }}
+{% block main %}
+<main class="auth">
+    {% include 'security/_auth_art.html.twig' %}
 
-    {{ form_start(registrationForm, {attr: {novalidate: 'novalidate'}}) }}
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.pseudo) }}
-        {{ form_row(registrationForm.plainPassword) }}
-        {{ form_row(registrationForm.agreeTerms) }}
+    <div class="auth-form">
+        <div>
+            <h1>Create an account</h1>
+            <p class="muted">Join the community in 30 seconds.</p>
 
-        <button type="submit" class="btn">Create my account</button>
-    {{ form_end(registrationForm) }}
-    <p class="muted">Already have an account? <a href="{{ path('app_login') }}">Log in</a></p>
-</div>
+            {{ form_errors(registrationForm) }}
+
+            {{ form_start(registrationForm, {attr: {novalidate: 'novalidate', class: 'form-stack'}}) }}
+                {{ form_row(registrationForm.email) }}
+                {{ form_row(registrationForm.pseudo) }}
+                {{ form_row(registrationForm.plainPassword) }}
+                <div class="checkbox-row">{{ form_widget(registrationForm.agreeTerms) }} {{ form_label(registrationForm.agreeTerms) }}</div>
+                {{ form_errors(registrationForm.agreeTerms) }}
+
+                <button type="submit" class="btn-soft btn-block">Create my account</button>
+            {{ form_end(registrationForm) }}
+            <p class="muted">Already have an account? <a href="{{ path('app_login') }}">Log in →</a></p>
+        </div>
+    </div>
+</main>
 {% endblock %}

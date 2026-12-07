@@ -3,12 +3,39 @@
 {% block title %}{{ anime ? 'Edit anime' : 'Add an anime' }}{% endblock %}
 
 {% block body %}
-<div class="panel form-panel">
-    <h1>{{ anime ? 'Edit anime' : 'Add an anime' }}</h1>
+<a class="back" href="{{ anime ? path('app_anime_show', {id: anime.id}) : path('app_anime_index') }}">← Back</a>
+<span class="eyebrow" style="margin-top: 14px">{{ anime ? 'Edit' : 'New anime' }}</span>
+<h1>{{ anime ? 'Edit anime' : 'Add an anime' }}</h1>
+<p class="lead">Indie project, webtoon, Wattpad or forgotten classic: if the API doesn't know it, the community does.</p>
 
-    {{ form_start(form, {attr: {class: 'anime-form'}}) }}
-        {{ form_widget(form) }}
-        <button class="btn-accent">Save</button>
-    {{ form_end(form) }}
+{{ form_start(form) }}
+<div class="form-layout">
+    <div class="panel form-stack">
+        {{ form_row(form.title) }}
+        <div class="form-cols">
+            {{ form_row(form.studio) }}
+            {{ form_row(form.releaseYear) }}
+            {{ form_row(form.episodesCount) }}
+        </div>
+        <div class="genre-pills">{{ form_row(form.genres) }}</div>
+        {{ form_row(form.synopsis, {attr: {rows: 5}}) }}
+
+        <div class="actions" style="justify-content: flex-end">
+            <a class="btn btn-outline" href="{{ anime ? path('app_anime_show', {id: anime.id}) : path('app_anime_index') }}">Cancel</a>
+            <button class="btn-soft">{{ anime ? 'Save' : 'Publish' }}</button>
+        </div>
+    </div>
+
+    <aside class="panel form-stack">
+        {{ form_row(form.posterImage) }}
+        <div class="poster-preview">
+            {% if anime and anime.posterImage %}
+                <img src="{{ anime.posterImage }}" alt="">
+            {% else %}
+                Paste the URL of a poster image above
+            {% endif %}
+        </div>
+    </aside>
 </div>
+{{ form_end(form) }}
 {% endblock %}
