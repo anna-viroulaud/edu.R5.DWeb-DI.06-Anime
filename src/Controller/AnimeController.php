@@ -45,15 +45,7 @@ class AnimeController extends AbstractController
         $this->notFoundIfDeleted($anime);
 
         $animeReviews = $reviews->findBy(['anime' => $anime], ['createdAt' => 'DESC']);
-
-        $average = null;
-        if (count($animeReviews) > 0) {
-            $total = 0;
-            foreach ($animeReviews as $review) {
-                $total += $review->getRating();
-            }
-            $average = $total / count($animeReviews);
-        }
+        $average = $reviews->findAverageRating($anime); // calculée par la base (AVG)
 
         // Le suivi du membre connecté (null s'il n'en a pas ou s'il n'est pas connecté)
         $tracker = null;
@@ -139,16 +131,16 @@ class AnimeController extends AbstractController
         $this->checkCsrf($request, 'review'.$anime->getId());
         $user = $this->getUser();
 
-        $review =$reviews->findOneBy(['anime' => $anime, 'user' => $user]);
+        $review = $reviews->findOneBy(['anime' => $anime, 'user' => $user]);
         if (!$review) {
             $review = new Review();
             $review->setUser($user);
             $review->setAnime($anime);
+            $review->setCreatedAt(new \DateTimeImmutable()); // date fixée une seule fois, à la création
         }
 
         $review->setRating(max(1, min(5, (int) $request->request->get('rating'))));
         $review->setComment($request->request->get('comment'));
-        $review->setCreatedAt(new \DateTimeImmutable());
 
         $em->persist($review);
         $em->flush();

@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Anime;
 use App\Entity\Review;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -14,6 +15,19 @@ class ReviewRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Review::class);
+    }
+
+    // Note moyenne d'un anime, calculée directement par la base (null s'il n'a aucun avis)
+    public function findAverageRating(Anime $anime): ?float
+    {
+        $average = $this->createQueryBuilder('r')
+            ->select('AVG(r.rating)')
+            ->andWhere('r.anime = :anime')
+            ->setParameter('anime', $anime)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $average !== null ? (float) $average : null;
     }
 
 //    /**
