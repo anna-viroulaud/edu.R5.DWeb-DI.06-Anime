@@ -47,6 +47,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\Column]
     private ?string $password = null;
+    
+    private ?string $plainPassword = null;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -217,6 +219,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function isBlocked(): bool
     {
         return $this->inactivated !== null;
+    }
+
+    public function getPlainPassword(): ?string
+    {
+        return $this->plainPassword;
+    }
+
+    public function setPlainPassword(?string $plainPassword): static
+    {
+        $this->plainPassword = $plainPassword;
+
+        return $this;
     }
 
     public function setBlocked(bool $blocked): static

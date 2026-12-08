@@ -6,8 +6,8 @@ use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
-use EasyCorp\Bundle\EasyAdminBundle\Field\ArrayField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
@@ -34,15 +34,19 @@ class UserCrudController extends AbstractCrudController
             EmailField::new('email'),
             TextField::new('pseudo'),
 
-            // Champ séparé, non enregistré tel quel : on le chiffre avant de sauvegarder.
+            // Relié à User::$plainPassword (non enregistré en base) : on le chiffre avant de sauvegarder.
             // Obligatoire à la création, laisser vide en modification pour garder l'ancien.
             TextField::new('plainPassword', 'Password')
                 ->setFormType(PasswordType::class)
-                ->setFormTypeOption('mapped', false)
                 ->setRequired($pageName === Crud::PAGE_NEW)
                 ->onlyOnForms(),
 
-            ArrayField::new('roles'),
+            // Liste fermée : impossible de créer un rôle qui n'existe pas avec une faute de frappe
+            ChoiceField::new('roles', 'Roles')
+                ->setChoices(['User' => 'ROLE_USER', 'Admin' => 'ROLE_ADMIN'])
+                ->allowMultipleChoices()
+                ->renderExpanded()
+                ->renderAsBadges(),
             BooleanField::new('isVerified'),
             BooleanField::new('blocked', 'Blocked'),
             DateTimeField::new('createdAt')->hideOnForm(),
@@ -72,9 +76,11 @@ class UserCrudController extends AbstractCrudController
 
     private function hashPassword(User $user): void
     {
-        $plainPassword = $this->getContext()->getRequest()->request->all()['User']['plainPassword'] ?? null;
+        // Le formulaire a rempli $plainPassword : on le chiffre, puis on l'efface de la mémoire
+        $plainPassword = $user->getPlainPassword();
         if ($plainPassword) {
             $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
+            $user->setPlainPassword(null);
         }
     }
 }
