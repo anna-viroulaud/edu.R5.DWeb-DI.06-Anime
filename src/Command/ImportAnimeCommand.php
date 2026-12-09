@@ -73,9 +73,12 @@ class ImportAnimeCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $pages = max(1, (int) $input->getOption('pages'));
+        // getOption() peut renvoyer n'importe quoi (texte, null...) : on vérifie que c'est bien un nombre
+        $pagesOption = $input->getOption('pages');
+        $pages = is_numeric($pagesOption) ? max(1, (int) $pagesOption) : 1;
         $search = $input->getOption('search');
-        $featured = (int) $input->getOption('featured');
+        $featuredOption = $input->getOption('featured');
+        $featured = is_numeric($featuredOption) ? (int) $featuredOption : 0;
 
         $created = $updated = 0;
         $position = 0;

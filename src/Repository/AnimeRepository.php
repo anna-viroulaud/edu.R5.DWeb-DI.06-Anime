@@ -33,19 +33,25 @@ class AnimeRepository extends ServiceEntityRepository
             $qb->andWhere('a.releaseYear = :year')->setParameter('year', $year);
         }
 
-        return $qb->getQuery()->getResult();
+        /** @var Anime[] $animes la requête porte sur l'entité Anime, elle renvoie donc des Anime */
+        $animes = $qb->getQuery()->getResult();
+
+        return $animes;
     }
 
     /** @return int[] */
     public function findYears(): array
     {
-        return $this->createQueryBuilder('a')
+        $years = $this->createQueryBuilder('a')
             ->select('DISTINCT a.releaseYear')
             ->where('a.deletedAt IS NULL')
             ->andWhere('a.releaseYear IS NOT NULL')
             ->orderBy('a.releaseYear', 'DESC')
             ->getQuery()
             ->getSingleColumnResult();
+
+        // La base renvoie des valeurs sans type précis : on les convertit en nombres entiers
+        return array_map(fn (mixed $year): int => is_numeric($year) ? (int) $year : 0, $years);
     }
 
     //    /**
