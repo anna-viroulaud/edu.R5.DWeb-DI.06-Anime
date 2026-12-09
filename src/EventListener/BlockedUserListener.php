@@ -17,8 +17,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class BlockedUserListener
 {
     public function __construct(
-        private Security $security,
-        private UrlGeneratorInterface $urlGenerator,
+        private readonly Security $security,
+        private readonly UrlGeneratorInterface $urlGenerator,
     ) {
     }
 

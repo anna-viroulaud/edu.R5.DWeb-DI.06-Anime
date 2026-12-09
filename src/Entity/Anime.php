@@ -19,7 +19,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     normalizationContext: ['groups' => ['anime:read']],
 )]
 #[ORM\Entity(repositoryClass: AnimeRepository::class)]
-class Anime
+class Anime implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

@@ -27,9 +27,9 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 #[AsCommand(name: 'app:import-anime', description: 'Importe des animes depuis l\'API AniList')]
 class ImportAnimeCommand extends Command
 {
-    private const API = 'https://graphql.anilist.co';
+    private const string API = 'https://graphql.anilist.co';
 
-    private const QUERY = <<<'GRAPHQL'
+    private const string QUERY = <<<'GRAPHQL'
         query ($page: Int, $perPage: Int, $search: String) {
           Page(page: $page, perPage: $perPage) {
             pageInfo { hasNextPage }
@@ -53,11 +53,11 @@ class ImportAnimeCommand extends Command
     private array $genreCache = [];
 
     public function __construct(
-        private HttpClientInterface $http,
-        private EntityManagerInterface $em,
-        private AnimeRepository $animes,
-        private StudioRepository $studios,
-        private GenreRepository $genres,
+        private readonly HttpClientInterface $http,
+        private readonly EntityManagerInterface $em,
+        private readonly AnimeRepository $animes,
+        private readonly StudioRepository $studios,
+        private readonly GenreRepository $genres,
     ) {
         parent::__construct();
     }
@@ -146,13 +146,13 @@ class ImportAnimeCommand extends Command
     private function getStudio(string $name): Studio
     {
         return $this->studioCache[$name] ??= $this->studios->findOneBy(['name' => $name])
-            ?? $this->persist((new Studio())->setName($name));
+            ?? $this->persist(new Studio()->setName($name));
     }
 
     private function getGenre(string $name): Genre
     {
         return $this->genreCache[$name] ??= $this->genres->findOneBy(['name' => $name])
-            ?? $this->persist((new Genre())->setName($name));
+            ?? $this->persist(new Genre()->setName($name));
     }
 
     /**

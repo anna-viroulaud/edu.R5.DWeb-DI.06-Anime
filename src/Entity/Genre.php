@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: GenreRepository::class)]
-class Genre
+class Genre implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
