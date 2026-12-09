@@ -1,60 +1,89 @@
-# Symfony Docker
+# AniWiki
 
-A [Docker](https://www.docker.com/)-based installer and runtime for the [Symfony](https://symfony.com) web framework,
-with [FrankenPHP](https://frankenphp.dev) and [Caddy](https://caddyserver.com/) inside!
+AniWiki est une application web communautaire autour des animes. Elle permet de consulter un catalogue, de partager des avis et de suivre les séries que l'on souhaite regarder, que l'on regarde ou que l'on a terminées.
 
-Coding-agents ready: ships with a [Dev Container](https://containers.dev/) and a [one-page guide](docs/agents.md)
-to run [OpenCode](https://opencode.ai), [Claude Code](https://claude.ai/claude-code), or any AI coding assistant,
-against a local or a remote model, with an optional network sandbox.
+## Ce que fait l'application et ses fonctionnalités
 
-![CI](https://github.com/dunglas/symfony-docker/workflows/CI/badge.svg)
+- **Accueil et catalogue** : découverte des dernières fiches ajoutées et consultation du catalogue.
+- **Recherche par filtres** : filtrage des animes par genre, studio et année de sortie.
+- **Fiches détaillées** : affiches, synopsis, studio, année, nombre d'épisodes, genres et avis de la communauté.
+- **Comptes membres** : création de compte, connexion et profil personnel.
+- **Contribution au catalogue** : un membre connecté peut ajouter une fiche et modifier ou masquer les fiches qu'il a créées.
+- **Notes et avis** : les membres connectés peuvent noter un anime de 1 à 5 et laisser un commentaire. La fiche affiche la moyenne des notes.
+- **Suivi personnel** : ajout d'un anime à sa liste avec le statut « À voir », « En cours » ou « Terminé », ainsi que le nombre d'épisodes vus.
+- **Import depuis AniList** : import de fiches d'animes à partir de l'API GraphQL d'AniList.
+- **Administration** : interface EasyAdmin à l'adresse `/admin` pour gérer le catalogue, les genres, les studios, les avis, les suivis et les utilisateurs. Un compte avec le rôle administrateur est requis.
+- **API en lecture seule** : API Platform expose les collections et fiches d'animes en JSON/JSON-LD, notamment via `/api/animes`.
 
-## Getting Started
+## Stack technique
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+- **PHP 8.5** et **Symfony 8.1** pour l'application et ses commandes.
+- **Twig** pour le rendu des pages.
+- **MySQL 8** avec **Doctrine ORM** et **Doctrine Migrations** pour la persistance des données.
+- **API Platform** pour l'API JSON/JSON-LD.
+- **EasyAdmin** pour l'interface d'administration.
+- **Docker Compose** pour lancer l'application et la base de données.
+- **FrankenPHP** et **Caddy** pour servir l'application, avec HTTPS en développement.
+- **AniList GraphQL API** comme source externe pour l'import des animes.
 
-## Features
+## Lancer le projet en local
 
-- Production, development and CI ready
-- Just 1 service by default
-- Super-readable configuration
-- Blazing-fast performance thanks to [the worker mode of FrankenPHP](https://frankenphp.dev/docs/worker/)
-- [Installation of extra Docker Compose services](docs/extra-services.md) with Symfony Flex
-- Automatic HTTPS (in dev and prod)
-- HTTP/3 and [Early Hints](https://symfony.com/blog/new-in-symfony-6-3-early-hints) support
-- Real-time messaging thanks to a built-in [Mercure hub](https://symfony.com/doc/current/mercure.html)
-- [Vulcain](https://vulcain.rocks) support
-- Native [XDebug](docs/xdebug.md) integration
-- [Hot Reloading](https://frankenphp.dev/docs/hot-reload/)
-- [Dev Container](https://containers.dev/) support
-- [AI coding agents](docs/agents.md) with an optional network sandbox
-- Rootless, slim production image
+### Prérequis
 
-**Enjoy!**
+- Docker avec Docker Compose v2.
+- Git.
 
-## Docs
+### Configuration et secrets
 
-1. [Options available](docs/options.md)
-2. [Using Symfony Docker with an existing project](docs/existing-project.md)
-3. [Support for extra services](docs/extra-services.md)
-4. [Deploying in production](docs/production.md)
-5. [Debugging with Xdebug](docs/xdebug.md)
-6. [TLS Certificates](docs/tls.md)
-7. [Using MySQL instead of PostgreSQL](docs/mysql.md)
-8. [Using Alpine Linux instead of Debian](docs/alpine.md)
-9. [Using a Makefile](docs/makefile.md)
-10. [Updating the template](docs/updating.md)
-11. [Troubleshooting](docs/troubleshooting.md)
-12. [Using AI coding agents](docs/agents.md)
+Le fichier `.env` fourni contient des valeurs de développement et des placeholders, pas de secrets de production. Pour vos paramètres locaux propres à Symfony, utilisez `.env.local` (ignoré par Git). Ne publiez jamais de mot de passe, de clé ou de secret de production dans le dépôt.
 
-## License
+### Installation
 
-Symfony Docker is available under the MIT License.
+Clonez le dépôt puis démarrez les conteneurs depuis le dossier du projet :
 
-## Credits
+```bash
+git clone https://github.com/anna-viroulaud/R5.DWeb-DI.06-Anime.git
+cd R5.DWeb-DI.06-Anime
+docker compose up --build --wait
+```
 
-Created by [Kévin Dunglas](https://dunglas.dev), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
+Au premier lancement, appliquez les migrations de la base de données :
+
+```bash
+docker compose exec php bin/console doctrine:migrations:migrate --no-interaction
+```
+
+Ouvrez ensuite [https://localhost](https://localhost). Le navigateur peut demander d'accepter le certificat HTTPS local.
+
+Pour arrêter les conteneurs sans supprimer les données de la base :
+
+```bash
+docker compose down
+```
+
+### Importer des animes
+
+Après le démarrage des services et l'application des migrations, lancez l'import par défaut. Il récupère une page de 25 animes depuis AniList ; aucune clé d'API n'est nécessaire.
+
+```bash
+docker compose exec php bin/console app:import-anime
+```
+
+Pour importer davantage de pages ou rechercher un titre :
+
+```bash
+docker compose exec php bin/console app:import-anime --pages=4
+docker compose exec php bin/console app:import-anime --search=naruto
+```
+
+## Documentation officielle de référence
+
+- [Symfony](https://symfony.com/doc/current/index.html) — framework et commandes console
+- [PHP](https://www.php.net/manual/fr/) — langage
+- [Docker Compose](https://docs.docker.com/compose/) — lancement des services
+- [FrankenPHP](https://frankenphp.dev/docs/) — serveur d'application PHP
+- [Caddy](https://caddyserver.com/docs/) — serveur web et HTTPS
+- [Doctrine ORM](https://www.doctrine-project.org/projects/orm.html) et [Doctrine Migrations](https://www.doctrine-project.org/projects/doctrine-migrations.html) — base de données et migrations
+- [API Platform](https://api-platform.com/docs/) — API REST
+- [EasyAdmin](https://symfony.com/bundles/EasyAdminBundle/current/index.html) — interface d'administration
+- [AniList API](https://docs.anilist.co/) — API GraphQL utilisée pour l'import
