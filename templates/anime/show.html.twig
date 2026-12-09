@@ -74,19 +74,20 @@
     <div>
         <h2>Community reviews</h2>
 
-        {% if app.user %}
-            <form method="post" action="{{ path('app_anime_review', {id: anime.id}) }}" class="review-form">
-                <input type="hidden" name="_token" value="{{ csrf_token('review' ~ anime.id) }}">
+        {% if reviewForm %}
+            {{ form_start(reviewForm, {attr: {class: 'review-form'}}) }}
                 <h3>Your review</h3>
                 <div class="row">
-                    <label for="rating">Your rating (1-5)</label>
-                    <input type="number" name="rating" id="rating" min="1" max="5" required>
+                    {{ form_label(reviewForm.rating) }}
+                    {{ form_widget(reviewForm.rating) }}
                 </div>
-                <textarea name="comment" rows="3" placeholder="A comment (optional)"></textarea>
+                {{ form_errors(reviewForm.rating) }}
+                {{ form_widget(reviewForm.comment) }}
+                {{ form_errors(reviewForm.comment) }}
                 <div class="actions" style="margin-top: 12px">
                     <button class="btn-soft">Rate</button>
                 </div>
-            </form>
+            {{ form_end(reviewForm) }}
         {% endif %}
 
         {% for review in reviews %}

@@ -6,6 +6,7 @@ use App\Entity\Anime;
 use App\Entity\Review;
 use App\Entity\Tracker;
 use App\Form\AnimeType;
+use App\Form\ReviewType;
 use App\Repository\AnimeRepository;
 use App\Repository\GenreRepository;
 use App\Repository\ReviewRepository;
@@ -20,7 +21,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class AnimeController extends AbstractController
 {
     // Catalogue : liste des animes (non supprimés), avec filtres genre / studio / année
-    #[Route('/animes', name: 'app_anime_index')]
+    #[Route('/animes', name: 'app_anime_index', methods: ['GET'])]
     public function index(Request $request, AnimeRepository $animes, GenreRepository $genres, StudioRepository $studios): Response
     {
         // Valeurs choisies dans l'URL, ex : /animes?genre=3&year=2023 (0 = pas de filtre)
@@ -39,10 +40,35 @@ class AnimeController extends AbstractController
         ]);
     }
 
-    #[Route('/animes/{id}', name: 'app_anime_show', requirements: ['id' => '\d+'])]
-    public function show(Anime $anime, ReviewRepository $reviews, TrackerRepository $trackers): Response
+    // Fiche d'un anime + formulaire d'avis (traité ici, comme les autres formulaires)
+    #[Route('/animes/{id}', name: 'app_anime_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function show(Anime $anime, Request $request, ReviewRepository $reviews, TrackerRepository $trackers, EntityManagerInterface $em): Response
     {
         $this->notFoundIfDeleted($anime);
+
+        // Formulaire d'avis : seulement pour un membre connecté.
+        // S'il a déjà noté cet anime, on modifie son avis au lieu d'en créer un 2e.
+        $reviewForm = null;
+        $user = $this->getUser();
+        if ($user) {
+            $review = $reviews->findOneBy(['anime' => $anime, 'user' => $user]);
+            if (!$review) {
+                $review = new Review();
+                $review->setUser($user);
+                $review->setAnime($anime);
+                $review->setCreatedAt(new \DateTimeImmutable()); // date fixée une seule fois, à la création
+            }
+
+            $reviewForm = $this->createForm(ReviewType::class, $review);
+            $reviewForm->handleRequest($request);
+
+            if ($reviewForm->isSubmitted() && $reviewForm->isValid()) {
+                $em->persist($review);
+                $em->flush();
+
+                return $this->redirectToRoute('app_anime_show', ['id' => $anime->getId()]);
+            }
+        }
 
         $animeReviews = $reviews->findBy(['anime' => $anime], ['createdAt' => 'DESC']);
         $average = $reviews->findAverageRating($anime); // calculée par la base (AVG)
@@ -60,11 +86,12 @@ class AnimeController extends AbstractController
             'canEdit' => $this->canEdit($anime),
             'tracker' => $tracker,
             'statuses' => Tracker::STATUSES,
+            'reviewForm' => $reviewForm,
         ]);
     }
 
     // Un membre connecté ajoute une fiche
-    #[Route('/animes/new', name: 'app_anime_new')]
+    #[Route('/animes/new', name: 'app_anime_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -86,7 +113,7 @@ class AnimeController extends AbstractController
     }
 
     // Modifier : seulement l'auteur de la fiche (ou un admin)
-    #[Route('/animes/{id}/edit', name: 'app_anime_edit', requirements: ['id' => '\d+'])]
+    #[Route('/animes/{id}/edit', name: 'app_anime_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Anime $anime, Request $request, EntityManagerInterface $em): Response
     {
         $this->notFoundIfDeleted($anime);
@@ -122,33 +149,7 @@ class AnimeController extends AbstractController
         return $this->redirectToRoute('app_anime_index');
     }
 
-    // Donner (ou changer) sa note depuis la fiche
-    #[Route('/animes/{id}/review', name: 'app_anime_review', methods: ['POST'])]
-    public function review(Anime $anime, Request $request, ReviewRepository $reviews, EntityManagerInterface $em): Response
-    {
-        $this->notFoundIfDeleted($anime);
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        $this->checkCsrf($request, 'review'.$anime->getId());
-        $user = $this->getUser();
-
-        $review = $reviews->findOneBy(['anime' => $anime, 'user' => $user]);
-        if (!$review) {
-            $review = new Review();
-            $review->setUser($user);
-            $review->setAnime($anime);
-            $review->setCreatedAt(new \DateTimeImmutable()); // date fixée une seule fois, à la création
-        }
-
-        $review->setRating(max(1, min(5, (int) $request->request->get('rating'))));
-        $review->setComment($request->request->get('comment'));
-
-        $em->persist($review);
-        $em->flush();
-
-        return $this->redirectToRoute('app_anime_show', ['id' => $anime->getId()]);
-    }
-
-    #[Route('/animes/{id}/track', name: 'app_anime_track', methods: ['POST'])]
+    #[Route('/animes/{id}/track', name: 'app_anime_track', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function track(Anime $anime, Request $request, TrackerRepository $trackers, EntityManagerInterface $em): Response
     {
         $this->notFoundIfDeleted($anime);
@@ -156,7 +157,7 @@ class AnimeController extends AbstractController
         $this->checkCsrf($request, 'track'.$anime->getId());
         $user = $this->getUser();
 
-        $tracker =$trackers->findOneBy(['anime' => $anime, 'user' => $user]);
+        $tracker = $trackers->findOneBy(['anime' => $anime, 'user' => $user]);
         if (!$tracker) {
             $tracker = new Tracker();
             $tracker->setUser($user);

@@ -3,10 +3,11 @@
 namespace App\Entity;
 
 use App\Repository\TrackerRepository;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+// Un seul suivi par membre et par anime : la base refuse les doublons
 #[ORM\Entity(repositoryClass: TrackerRepository::class)]
+#[ORM\UniqueConstraint(name: 'unique_tracker', columns: ['user_id', 'anime_id'])]
 class Tracker
 {
     #[ORM\Id]
@@ -20,7 +21,7 @@ class Tracker
     #[ORM\Column]
     private ?int $episodesWatched = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[ORM\Column] // date ET heure (avant : seulement la date)
     private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'trackers')]
