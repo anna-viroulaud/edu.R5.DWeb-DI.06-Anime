@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Tracker;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,26 @@ class TrackerRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Tracker::class);
+    }
+
+    /**
+     * Les suivis d'un membre, sans les animes supprimés, du plus récent au plus ancien.
+     *
+     * @return Tracker[]
+     */
+    public function findVisibleByUser(User $user): array
+    {
+        /** @var Tracker[] $trackers */
+        $trackers = $this->createQueryBuilder('t')
+            ->join('t.anime', 'a')
+            ->andWhere('t.user = :user')
+            ->andWhere('a.deletedAt IS NULL')
+            ->setParameter('user', $user)
+            ->orderBy('t.updatedAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        return $trackers;
     }
 
     //    /**

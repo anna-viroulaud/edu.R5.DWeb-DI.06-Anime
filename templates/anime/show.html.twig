@@ -40,32 +40,33 @@
         {% if anime.createdBy %}<p class="muted">Added by <strong>{{ anime.createdBy.pseudo }}</strong></p>{% endif %}
     </div>
 
-    {# Mon suivi : mêmes champs qu'avant (status, episodes), les statuts sont des boutons radio #}
-    {% if app.user %}
+    {# Mon suivi : formulaire TrackerType, les statuts sont des boutons radio #}
+    {% if trackerForm %}
     <div class="panel">
         <span class="eyebrow">My list</span>
-        <form method="post" action="{{ path('app_anime_track', {id: anime.id}) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token('track' ~ anime.id) }}">
+        {{ form_start(trackerForm) }}
             <div class="segmented">
-                {% for key, label in statuses %}
+                {% for choice in trackerForm.status %}
                     <label>
-                        <input type="radio" name="status" value="{{ key }}" {{ (tracker ? tracker.status == key : loop.first) ? 'checked' }}>
-                        <span>{{ label }}</span>
+                        {{ form_widget(choice) }}
+                        <span>{{ choice.vars.label }}</span>
                     </label>
                 {% endfor %}
             </div>
+            {{ form_errors(trackerForm.status) }}
 
-            <label for="episodes" class="muted">Episodes watched (if "Watching")</label>
+            {{ form_label(trackerForm.episodesWatched, null, {label_attr: {class: 'muted'}}) }}
             <div class="actions">
-                <input type="number" name="episodes" id="episodes" min="0" {% if anime.episodesCount %}max="{{ anime.episodesCount }}"{% endif %} value="{{ tracker ? tracker.episodesWatched : 0 }}" style="width: 90px">
+                {{ form_widget(trackerForm.episodesWatched, {attr: {max: anime.episodesCount, style: 'width: 90px'}}) }}
                 <span class="episodes-count">/ {{ anime.episodesCount ?? '?' }}</span>
             </div>
-            {% if tracker and anime.episodesCount %}
-                <div class="progress"><span style="width: {{ (tracker.episodesWatched / anime.episodesCount * 100)|round }}%"></span></div>
+            {{ form_errors(trackerForm.episodesWatched) }}
+            {% if tracker and tracker.progressPercent is not null %}
+                <div class="progress"><span style="width: {{ tracker.progressPercent }}%"></span></div>
             {% endif %}
 
             <button class="btn-block" style="margin-top: 14px">{{ tracker ? 'Update' : 'Add to my list' }}</button>
-        </form>
+        {{ form_end(trackerForm) }}
     </div>
     {% endif %}
 </section>
@@ -110,8 +111,7 @@
             <div class="panel">
                 <h3>Rating breakdown</h3>
                 <div class="bars">
-                    {% for note in 5..1 %}
-                        {% set percent = (reviews|filter(r => r.rating == note)|length / reviews|length * 100)|round %}
+                    {% for note, percent in breakdown %}
                         <div class="bar">
                             <span>{{ note }} ★</span>
                             <div class="progress"><span style="width: {{ percent }}%"></span></div>

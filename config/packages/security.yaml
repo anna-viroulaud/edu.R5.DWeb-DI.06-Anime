@@ -23,6 +23,7 @@ security:
             user_checker: App\Security\UserChecker # refuse les comptes bloqués
             logout:
                 path: app_logout
+                enable_csrf: true # le formulaire de déconnexion doit envoyer un jeton CSRF valide
                 # where to redirect after logout
                 # target: app_any_route
 

@@ -8,6 +8,7 @@ use App\Entity\Tracker;
 use App\Entity\User;
 use App\Form\AnimeType;
 use App\Form\ReviewType;
+use App\Form\TrackerType;
 use App\Repository\AnimeRepository;
 use App\Repository\GenreRepository;
 use App\Repository\ReviewRepository;
@@ -41,18 +42,22 @@ class AnimeController extends AbstractController
         ]);
     }
 
-    // Fiche d'un anime + formulaire d'avis (traité ici, comme les autres formulaires)
+    // Fiche d'un anime + formulaires d'avis et de suivi (traités ici, comme les autres formulaires).
+    // Les deux formulaires envoient vers cette même page : Symfony traite seulement celui qui a été envoyé.
     #[Route('/animes/{id}', name: 'app_anime_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function show(Anime $anime, Request $request, ReviewRepository $reviews, TrackerRepository $trackers, EntityManagerInterface $em): Response
     {
         $this->notFoundIfDeleted($anime);
 
-        // Formulaire d'avis : seulement pour un membre connecté.
-        // S'il a déjà noté cet anime, on modifie son avis au lieu d'en créer un 2e.
         $reviewForm = null;
+        $trackerForm = null;
+        $tracker = null;
         /** @var User|null $user */ // getUser() renvoie toujours notre entité User (ou null)
         $user = $this->getUser();
+
+        // Les formulaires ne concernent que les membres connectés
         if ($user) {
+            // Avis : s'il a déjà noté cet anime, on modifie son avis au lieu d'en créer un 2e
             $review = $reviews->findOneBy(['anime' => $anime, 'user' => $user]);
             if (!$review) {
                 $review = new Review();
@@ -70,25 +75,39 @@ class AnimeController extends AbstractController
 
                 return $this->redirectToRoute('app_anime_show', ['id' => $anime->getId()]);
             }
-        }
 
-        $animeReviews = $reviews->findBy(['anime' => $anime], ['createdAt' => 'DESC']);
-        $average = $reviews->findAverageRating($anime); // calculée par la base (AVG)
+            // Suivi : même principe, un seul suivi par membre et par anime
+            $tracker = $trackers->findOneBy(['anime' => $anime, 'user' => $user]);
+            $newTracker = $tracker ?? new Tracker();
+            if (!$tracker) {
+                $newTracker->setUser($user);
+                $newTracker->setAnime($anime);
+                $newTracker->setStatus('plan_to_watch'); // statut coché par défaut
+                $newTracker->setEpisodesWatched(0);
+            }
 
-        // Le suivi du membre connecté (null s'il n'en a pas ou s'il n'est pas connecté)
-        $tracker = null;
-        if ($this->getUser()) {
-            $tracker = $trackers->findOneBy(['anime' => $anime, 'user' => $this->getUser()]);
+            $trackerForm = $this->createForm(TrackerType::class, $newTracker);
+            $trackerForm->handleRequest($request);
+
+            if ($trackerForm->isSubmitted() && $trackerForm->isValid()) {
+                $newTracker->applyEpisodesRule(); // 0 / nombre saisi / tous, selon le statut
+                $newTracker->setUpdatedAt(new \DateTimeImmutable());
+                $em->persist($newTracker);
+                $em->flush();
+
+                return $this->redirectToRoute('app_anime_show', ['id' => $anime->getId()]);
+            }
         }
 
         return $this->render('anime/show.html.twig', [
             'anime' => $anime,
-            'reviews' => $animeReviews,
-            'average' => $average,
+            'reviews' => $reviews->findBy(['anime' => $anime], ['createdAt' => 'DESC']),
+            'average' => $reviews->findAverageRating($anime), // calculée par la base (AVG)
+            'breakdown' => $reviews->findRatingBreakdown($anime), // % de notes 5, 4, 3, 2, 1
             'canEdit' => $this->canEdit($anime),
             'tracker' => $tracker,
-            'statuses' => Tracker::STATUSES,
             'reviewForm' => $reviewForm,
+            'trackerForm' => $trackerForm,
         ]);
     }
 
@@ -151,49 +170,6 @@ class AnimeController extends AbstractController
         $em->flush();
 
         return $this->redirectToRoute('app_anime_index');
-    }
-
-    #[Route('/animes/{id}/track', name: 'app_anime_track', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function track(Anime $anime, Request $request, TrackerRepository $trackers, EntityManagerInterface $em): Response
-    {
-        $this->notFoundIfDeleted($anime);
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        $this->checkCsrf($request, 'track'.$anime->getId());
-        /** @var User $user */
-        $user = $this->getUser();
-
-        $tracker = $trackers->findOneBy(['anime' => $anime, 'user' => $user]);
-        if (!$tracker) {
-            $tracker = new Tracker();
-            $tracker->setUser($user);
-            $tracker->setAnime($anime);
-        }
-
-        $status = $request->request->getString('status');
-        if (!isset(Tracker::STATUSES[$status])) {
-            $status = 'plan_to_watch';
-        }
-
-        // Épisodes vus : 0 si "À voir", le nombre saisi si "En cours", tous si "Terminé"
-        $total = $anime->getEpisodesCount();
-        $episodes = 0;
-        if ('watching' === $status) {
-            $episodes = max(0, (int) $request->request->get('episodes'));
-            if ($total) {
-                $episodes = min($episodes, $total); // jamais plus que le total
-            }
-        } elseif ('completed' === $status) {
-            $episodes = $total ?? 0;
-        }
-
-        $tracker->setStatus($status);
-        $tracker->setEpisodesWatched($episodes);
-        $tracker->setUpdatedAt(new \DateTimeImmutable());
-
-        $em->persist($tracker);
-        $em->flush();
-
-        return $this->redirectToRoute('app_anime_show', ['id' => $anime->getId()]);
     }
 
     // Une fiche supprimée (masquée) se comporte comme si elle n'existait pas : erreur 404

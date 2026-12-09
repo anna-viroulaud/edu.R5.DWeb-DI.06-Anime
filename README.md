@@ -76,6 +76,16 @@ docker compose exec php bin/console app:import-anime --pages=4
 docker compose exec php bin/console app:import-anime --search=naruto
 ```
 
+### Créer un compte administrateur
+
+Créez d'abord un compte normal avec le formulaire d'inscription ([https://localhost/register](https://localhost/register)), puis donnez-lui le rôle administrateur (remplacez l'adresse par celle du compte) :
+
+```bash
+docker compose exec php bin/console dbal:run-sql "UPDATE \`user\` SET roles = '[\"ROLE_ADMIN\"]' WHERE email = 'votre@email.fr'"
+```
+
+Déconnectez-vous puis reconnectez-vous : l'interface d'administration est disponible sur [https://localhost/admin](https://localhost/admin).
+
 ## Documentation officielle de référence
 
 - [Symfony](https://symfony.com/doc/current/index.html) — framework et commandes console

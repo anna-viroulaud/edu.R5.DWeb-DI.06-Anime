@@ -18,6 +18,8 @@
             {% if error %}
                 <div class="flash">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
             {% endif %}
+            {# message envoyé par BlockedUserListener quand un compte connecté est bloqué #}
+            {% for message in app.flashes('error') %}<div class="flash">{{ message }}</div>{% endfor %}
 
             {% if app.user %}
                 <p>You are already logged in as {{ app.user.pseudo }}. <a href="{{ logout_path() }}">Log out</a></p>

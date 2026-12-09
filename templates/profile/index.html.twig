@@ -3,9 +3,6 @@
 {% block title %}My profile{% endblock %}
 
 {% block body %}
-{# on n'affiche pas les fiches supprimées #}
-{% set visible = trackers|filter(t => t.anime.deletedAt is null) %}
-
 <div class="profile-head">
     <span class="avatar avatar-lg">{{ app.user.pseudo|slice(0, 2)|upper }}</span>
     <div>
@@ -15,7 +12,7 @@
     <div class="stats">
         {% for key, label in statuses %}
             <div class="stat {{ key }}">
-                <strong>{{ visible|filter(t => t.status == key)|length }}</strong>
+                <strong>{{ counts[key] }}</strong>
                 <small>{{ label }}</small>
             </div>
         {% endfor %}
@@ -23,7 +20,7 @@
 </div>
 
 <div class="follow-list">
-    {% for tracker in visible %}
+    {% for tracker in trackers %}
         {% set anime = tracker.anime %}
         <div class="follow">
             {% if anime.posterImage %}<img src="{{ anime.posterImage }}" alt="">{% else %}<span class="thumb"></span>{% endif %}
@@ -35,8 +32,8 @@
             <div>
                 {% if tracker.status == 'watching' %}
                     <span class="muted">{{ tracker.episodesWatched }}/{{ anime.episodesCount ?? '?' }} episodes watched</span>
-                    {% if anime.episodesCount %}
-                        <div class="progress progress-dark"><span style="width: {{ (tracker.episodesWatched / anime.episodesCount * 100)|round }}%"></span></div>
+                    {% if tracker.progressPercent is not null %}
+                        <div class="progress progress-dark"><span style="width: {{ tracker.progressPercent }}%"></span></div>
                     {% endif %}
                 {% else %}
                     <span class="muted">-</span>

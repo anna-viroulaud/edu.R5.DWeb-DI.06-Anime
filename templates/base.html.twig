@@ -38,7 +38,11 @@
                     {% if app.user %}
                         <a class="btn" href="{{ path('app_anime_new') }}">+ Add</a>
                         <a class="avatar" href="{{ path('app_profile') }}" title="{{ app.user.pseudo }}">{{ app.user.pseudo|slice(0, 2)|upper }}</a>
-                        <a class="logout" href="{{ path('app_logout') }}">Log out</a>
+                        {# Déconnexion en POST avec jeton CSRF : un autre site ne peut pas déconnecter le membre #}
+                        <form class="inline" method="post" action="{{ path('app_logout') }}">
+                            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                            <button class="logout" type="submit">Log out</button>
+                        </form>
                     {% else %}
                         <a href="{{ path('app_login') }}">Log in</a>
                         <a class="btn" href="{{ path('app_register') }}">Sign up</a>
