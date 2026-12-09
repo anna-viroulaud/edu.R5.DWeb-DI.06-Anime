@@ -22,7 +22,12 @@
             {% for message in app.flashes('error') %}<div class="flash">{{ message }}</div>{% endfor %}
 
             {% if app.user %}
-                <p>You are already logged in as {{ app.user.pseudo }}. <a href="{{ logout_path() }}">Log out</a></p>
+                <p>You are already logged in as {{ app.user.pseudo }}.</p>
+                {# même formulaire de déconnexion que dans l'en-tête (POST + jeton CSRF) #}
+                <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                    <button class="btn-outline" type="submit">Log out</button>
+                </form>
             {% endif %}
 
             <form method="post" class="form-stack">
