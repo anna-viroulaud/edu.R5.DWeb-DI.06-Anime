@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Anime;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
@@ -38,7 +39,9 @@ class AnimeCrudController extends AbstractCrudController
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
         if ($entityInstance instanceof Anime && !$entityInstance->getCreatedBy()) {
-            $entityInstance->setCreatedBy($this->getUser());
+            /** @var User $user */
+            $user = $this->getUser();
+            $entityInstance->setCreatedBy($user);
         }
 
         parent::persistEntity($entityManager, $entityInstance);

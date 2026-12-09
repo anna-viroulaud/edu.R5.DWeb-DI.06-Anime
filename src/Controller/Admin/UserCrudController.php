@@ -67,7 +67,7 @@ class UserCrudController extends AbstractCrudController
         $this->hashPassword($entityInstance);
 
         // Un admin ne peut pas se bloquer lui-même
-        if ($entityInstance === $this->getUser()) {
+        if ($entityInstance instanceof User && $entityInstance === $this->getUser()) {
             $entityInstance->setBlocked(false);
         }
 

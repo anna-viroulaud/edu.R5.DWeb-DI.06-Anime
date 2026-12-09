@@ -1,0 +1,12 @@
+# Configuration de PHPStan (analyse du code sans l'exécuter)
+# Lancer : docker compose exec php vendor/bin/phpstan analyse
+
+includes:
+    # Extensions qui expliquent Doctrine et Symfony à PHPStan
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-symfony/extension.neon
+
+parameters:
+    level: 5       # de 0 (souple) à 10 (très strict)
+    paths:
+        - src

@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Anime;
 use App\Entity\Review;
 use App\Entity\Tracker;
+use App\Entity\User;
 use App\Form\AnimeType;
 use App\Form\ReviewType;
 use App\Repository\AnimeRepository;
@@ -49,6 +50,7 @@ class AnimeController extends AbstractController
         // Formulaire d'avis : seulement pour un membre connecté.
         // S'il a déjà noté cet anime, on modifie son avis au lieu d'en créer un 2e.
         $reviewForm = null;
+        /** @var User|null $user */ // getUser() renvoie toujours notre entité User (ou null)
         $user = $this->getUser();
         if ($user) {
             $review = $reviews->findOneBy(['anime' => $anime, 'user' => $user]);
@@ -102,7 +104,9 @@ class AnimeController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $anime->setCreatedBy($this->getUser());
+            /** @var User $user */
+            $user = $this->getUser();
+            $anime->setCreatedBy($user);
             $em->persist($anime);
             $em->flush();
 
@@ -155,6 +159,7 @@ class AnimeController extends AbstractController
         $this->notFoundIfDeleted($anime);
         $this->denyAccessUnlessGranted('ROLE_USER');
         $this->checkCsrf($request, 'track'.$anime->getId());
+        /** @var User $user */
         $user = $this->getUser();
 
         $tracker = $trackers->findOneBy(['anime' => $anime, 'user' => $user]);
