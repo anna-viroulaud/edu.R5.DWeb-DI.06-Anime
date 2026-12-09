@@ -7,6 +7,6 @@ includes:
     - vendor/phpstan/phpstan-symfony/extension.neon
 
 parameters:
-    level: 5       # de 0 (souple) à 10 (très strict)
+    level: 8       # de 0 (souple) à 10 (très strict)
     paths:
         - src

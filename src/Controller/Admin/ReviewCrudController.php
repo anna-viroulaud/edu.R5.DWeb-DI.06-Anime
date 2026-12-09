@@ -14,6 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 
 // Modération des avis : voir qui a écrit quoi, sur quel animé, et supprimer les abus
+/** @extends AbstractCrudController<\App\Entity\Review> */
 class ReviewCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string

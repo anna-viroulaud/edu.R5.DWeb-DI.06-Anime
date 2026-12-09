@@ -11,6 +11,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 // Formulaire d'avis (note + commentaire), affiché sur la fiche d'un anime.
 // Les règles (note entre 1 et 5, commentaire pas trop long) sont dans l'entité Review.
+/** @extends AbstractType<\App\Entity\Review> */
 class ReviewType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

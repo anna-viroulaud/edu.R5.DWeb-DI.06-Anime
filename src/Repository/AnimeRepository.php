@@ -16,6 +16,7 @@ class AnimeRepository extends ServiceEntityRepository
         parent::__construct($registry, Anime::class);
     }
 
+    /** @return Anime[] */
     public function findByFilters(int $genre, int $studio, int $year): array
     {
         $qb = $this->createQueryBuilder('a')
@@ -35,6 +36,7 @@ class AnimeRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
+    /** @return int[] */
     public function findYears(): array
     {
         return $this->createQueryBuilder('a')

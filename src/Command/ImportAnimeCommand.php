@@ -47,7 +47,9 @@ class ImportAnimeCommand extends Command
         }
         GRAPHQL;
 
+    /** @var array<string, \App\Entity\Studio> studios déjà trouvés, rangés par nom */
     private array $studioCache = [];
+    /** @var array<string, \App\Entity\Genre> genres déjà trouvés, rangés par nom */
     private array $genreCache = [];
 
     public function __construct(
@@ -153,6 +155,13 @@ class ImportAnimeCommand extends Command
             ?? $this->persist((new Genre())->setName($name));
     }
 
+    /**
+     * Renvoie le même objet que celui reçu (un Studio reste un Studio, un Genre reste un Genre)
+     *
+     * @template T of object
+     * @param T $entity
+     * @return T
+     */
     private function persist(object $entity): object
     {
         $this->em->persist($entity);

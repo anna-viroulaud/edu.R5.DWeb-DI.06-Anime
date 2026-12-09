@@ -13,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
+/** @extends AbstractCrudController<\App\Entity\Anime> */
 class AnimeCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string
@@ -38,7 +39,7 @@ class AnimeCrudController extends AbstractCrudController
     // Assigne automatiquement l'admin connecté comme créateur de l'anime
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
-        if ($entityInstance instanceof Anime && !$entityInstance->getCreatedBy()) {
+        if (!$entityInstance->getCreatedBy()) {
             /** @var User $user */
             $user = $this->getUser();
             $entityInstance->setCreatedBy($user);

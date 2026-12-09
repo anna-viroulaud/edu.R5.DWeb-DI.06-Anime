@@ -15,6 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
+/** @extends AbstractCrudController<\App\Entity\User> */
 class UserCrudController extends AbstractCrudController
 {
     public function __construct(
@@ -67,7 +68,7 @@ class UserCrudController extends AbstractCrudController
         $this->hashPassword($entityInstance);
 
         // Un admin ne peut pas se bloquer lui-même
-        if ($entityInstance instanceof User && $entityInstance === $this->getUser()) {
+        if ($entityInstance === $this->getUser()) {
             $entityInstance->setBlocked(false);
         }
 
