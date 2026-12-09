@@ -19,7 +19,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class UserCrudController extends AbstractCrudController
 {
     public function __construct(
-        private UserPasswordHasherInterface $passwordHasher
+        private UserPasswordHasherInterface $passwordHasher,
     ) {
     }
 
@@ -39,7 +39,7 @@ class UserCrudController extends AbstractCrudController
             // Obligatoire à la création, laisser vide en modification pour garder l'ancien.
             TextField::new('plainPassword', 'Password')
                 ->setFormType(PasswordType::class)
-                ->setRequired($pageName === Crud::PAGE_NEW)
+                ->setRequired(Crud::PAGE_NEW === $pageName)
                 ->onlyOnForms(),
 
             // Liste fermée : impossible de créer un rôle qui n'existe pas avec une faute de frappe

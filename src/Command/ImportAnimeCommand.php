@@ -47,9 +47,9 @@ class ImportAnimeCommand extends Command
         }
         GRAPHQL;
 
-    /** @var array<string, \App\Entity\Studio> studios déjà trouvés, rangés par nom */
+    /** @var array<string, Studio> studios déjà trouvés, rangés par nom */
     private array $studioCache = [];
-    /** @var array<string, \App\Entity\Genre> genres déjà trouvés, rangés par nom */
+    /** @var array<string, Genre> genres déjà trouvés, rangés par nom */
     private array $genreCache = [];
 
     public function __construct(
@@ -90,7 +90,7 @@ class ImportAnimeCommand extends Command
                 ],
             ]);
 
-            if ($response->getStatusCode() === 429) {
+            if (429 === $response->getStatusCode()) {
                 $io->warning('Limite atteinte, pause de 60 s…');
                 sleep(60);
                 --$page;
@@ -156,10 +156,12 @@ class ImportAnimeCommand extends Command
     }
 
     /**
-     * Renvoie le même objet que celui reçu (un Studio reste un Studio, un Genre reste un Genre)
+     * Renvoie le même objet que celui reçu (un Studio reste un Studio, un Genre reste un Genre).
      *
      * @template T of object
+     *
      * @param T $entity
+     *
      * @return T
      */
     private function persist(object $entity): object

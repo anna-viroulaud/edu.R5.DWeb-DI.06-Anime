@@ -33,7 +33,7 @@ class Studio
 
     public function __toString(): string
     {
-        return $this->name ?? "Studio";
+        return $this->name ?? 'Studio';
     }
 
     public function getId(): ?int

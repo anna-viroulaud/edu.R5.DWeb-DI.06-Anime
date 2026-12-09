@@ -30,7 +30,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         new Assert\Regex(pattern: '/@/', message: 'The email address is missing the @ sign.'),
         new Assert\Regex(pattern: '/^[^@]*@[^@]*$/', message: 'The email address must contain only one @ sign.'),
         new Assert\Regex(pattern: '/^[^@]/', message: 'Something is missing before the @ sign (example: name@site.com).'),
-        new Assert\Regex(pattern: '/@[^.]/',message: 'Something is missing after the @ sign (example: name@site.com).'),
+        new Assert\Regex(pattern: '/@[^.]/', message: 'Something is missing after the @ sign (example: name@site.com).'),
         new Assert\Regex(pattern: '/@.+\.[^.]+$/', message: 'The email address is missing its ending, such as .com or .org.'),
         new Assert\Email(message: 'The email address contains an invalid character or is badly written (example: name@site.com).'),
     ])]
@@ -47,7 +47,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\Column]
     private ?string $password = null;
-    
+
     private ?string $plainPassword = null;
 
     #[ORM\Column]
@@ -91,7 +91,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __toString(): string
     {
-        return $this->pseudo ?? $this->email ?? 'User #' . $this->id;
+        return $this->pseudo ?? $this->email ?? 'User #'.$this->id;
     }
 
     public function getId(): ?int
@@ -166,7 +166,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __serialize(): array
     {
         $data = (array) $this;
-        $data["\0" . self::class . "\0password"] = hash('crc32c', (string) $this->password);
+        $data["\0".self::class."\0password"] = hash('crc32c', (string) $this->password);
 
         return $data;
     }
@@ -221,7 +221,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function isBlocked(): bool
     {
-        return $this->inactivated !== null;
+        return null !== $this->inactivated;
     }
 
     public function getPlainPassword(): ?string

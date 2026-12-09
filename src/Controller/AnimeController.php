@@ -177,12 +177,12 @@ class AnimeController extends AbstractController
         // Épisodes vus : 0 si "À voir", le nombre saisi si "En cours", tous si "Terminé"
         $total = $anime->getEpisodesCount();
         $episodes = 0;
-        if ($status === 'watching') {
+        if ('watching' === $status) {
             $episodes = max(0, (int) $request->request->get('episodes'));
             if ($total) {
                 $episodes = min($episodes, $total); // jamais plus que le total
             }
-        } elseif ($status === 'completed') {
+        } elseif ('completed' === $status) {
             $episodes = $total ?? 0;
         }
 

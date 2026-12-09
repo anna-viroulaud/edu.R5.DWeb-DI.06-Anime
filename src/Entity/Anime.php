@@ -100,7 +100,7 @@ class Anime
 
     public function __toString(): string
     {
-        return $this->title ?? 'Anime #' . $this->id;
+        return $this->title ?? 'Anime #'.$this->id;
     }
 
     public function getId(): ?int

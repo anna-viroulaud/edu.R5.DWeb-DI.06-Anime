@@ -26,7 +26,7 @@ final class HideDeletedAnimeExtension implements QueryCollectionExtensionInterfa
 
     private function hideDeleted(QueryBuilder $queryBuilder, string $resourceClass): void
     {
-        if ($resourceClass !== Anime::class) {
+        if (Anime::class !== $resourceClass) {
             return;
         }
 
