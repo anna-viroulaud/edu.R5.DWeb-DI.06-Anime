@@ -141,6 +141,13 @@ label { font-size: .85rem; font-weight: 600; }
     border-radius: var(--radius);
     overflow: hidden;
     background: linear-gradient(135deg, #ddd6f3, #f3d9f7);
+    position: relative; /* pour placer le badge « Featured » dans le coin */
+}
+/* badge « à la une », en haut à gauche de l'affiche */
+.featured {
+    position: absolute; top: 10px; left: 10px; z-index: 1;
+    background: var(--lime); color: var(--text);
+    border-radius: 999px; padding: 3px 10px; font-size: .72rem; font-weight: 600;
 }
 .card-poster img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
 .card:hover .card-poster img { transform: scale(1.04); }

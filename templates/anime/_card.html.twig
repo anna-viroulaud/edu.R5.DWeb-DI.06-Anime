@@ -1,5 +1,7 @@
 <a class="card" href="{{ path('app_anime_show', {id: anime.id}) }}">
     <div class="card-poster">
+        {# « à la une » : coché par l'import (les N premiers du top) ou par un admin #}
+        {% if anime.featured %}<span class="featured">★ Featured</span>{% endif %}
         {% if anime.posterImage %}<img src="{{ anime.posterImage }}" alt="{{ anime.title }}">{% endif %}
     </div>
     <div class="card-title">{{ anime.title }}</div>

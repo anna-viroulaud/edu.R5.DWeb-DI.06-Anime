@@ -62,9 +62,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $inactivated = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $deletedAt = null;
-
     #[ORM\Column(length: 255)]
     #[Assert\Regex(pattern: '/^\p{L}+$/u', message: 'Your username can only contain letters.')]
     private ?string $pseudo = null;
@@ -239,18 +236,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
     public function setBlocked(bool $blocked): static
     {
         $this->inactivated = $blocked ? new \DateTimeImmutable() : null;
-
-        return $this;
-    }
-
-    public function getDeletedAt(): ?\DateTimeImmutable
-    {
-        return $this->deletedAt;
-    }
-
-    public function setDeletedAt(?\DateTimeImmutable $deletedAt): static
-    {
-        $this->deletedAt = $deletedAt;
 
         return $this;
     }

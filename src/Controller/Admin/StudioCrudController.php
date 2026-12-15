@@ -4,10 +4,8 @@ namespace App\Controller\Admin;
 
 use App\Entity\Studio;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
-use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
+// Configuration par défaut d'EasyAdmin : tous les champs du studio (id, nom) sont affichés
 /** @extends AbstractCrudController<\App\Entity\Studio> */
 class StudioCrudController extends AbstractCrudController
 {
@@ -15,15 +13,4 @@ class StudioCrudController extends AbstractCrudController
     {
         return Studio::class;
     }
-
-    /*
-    public function configureFields(string $pageName): iterable
-    {
-        return [
-            IdField::new('id'),
-            TextField::new('title'),
-            TextEditorField::new('description'),
-        ];
-    }
-    */
 }
