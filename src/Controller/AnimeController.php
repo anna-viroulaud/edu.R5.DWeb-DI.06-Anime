@@ -14,6 +14,7 @@ use App\Repository\GenreRepository;
 use App\Repository\ReviewRepository;
 use App\Repository\StudioRepository;
 use App\Repository\TrackerRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -70,8 +71,7 @@ class AnimeController extends AbstractController
             $reviewForm->handleRequest($request);
 
             if ($reviewForm->isSubmitted() && $reviewForm->isValid()) {
-                $em->persist($review);
-                $em->flush();
+                $this->saveOnce($em, $review);
 
                 return $this->redirectToRoute('app_anime_show', ['id' => $anime->getId()]);
             }
@@ -92,8 +92,7 @@ class AnimeController extends AbstractController
             if ($trackerForm->isSubmitted() && $trackerForm->isValid()) {
                 $newTracker->applyEpisodesRule(); // 0 / nombre saisi / tous, selon le statut
                 $newTracker->setUpdatedAt(new \DateTimeImmutable());
-                $em->persist($newTracker);
-                $em->flush();
+                $this->saveOnce($em, $newTracker);
 
                 return $this->redirectToRoute('app_anime_show', ['id' => $anime->getId()]);
             }
@@ -170,6 +169,20 @@ class AnimeController extends AbstractController
         $em->flush();
 
         return $this->redirectToRoute('app_anime_index');
+    }
+
+    // Enregistre un avis ou un suivi.
+    // Double clic sur le bouton : deux envois arrivent en même temps, le 2e est refusé par la
+    // contrainte unique (un seul avis / suivi par membre et par anime). Le 1er est déjà enregistré,
+    // donc on ignore simplement le 2e au lieu d'afficher une erreur 500.
+    private function saveOnce(EntityManagerInterface $em, Review|Tracker $entity): void
+    {
+        try {
+            $em->persist($entity);
+            $em->flush();
+        } catch (UniqueConstraintViolationException) {
+            // déjà enregistré par l'autre envoi : rien à faire
+        }
     }
 
     // Une fiche supprimée (masquée) se comporte comme si elle n'existait pas : erreur 404
